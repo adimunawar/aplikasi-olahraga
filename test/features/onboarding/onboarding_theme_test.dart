@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/core/theme/app_theme.dart';
 import 'package:workout_app/features/onboarding/presentation/screens/onboarding_screen.dart';
-// import 'package:workout_app/features/onboarding/presentation/screens/plan_preview_screen.dart';
 import 'package:workout_app/features/onboarding/presentation/screens/plan_ready_screen.dart';
 import 'package:workout_app/i18n/strings.g.dart';
 
@@ -31,7 +30,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Coach'), findsOneWidget);
+        expect(find.text(t.onboarding.welcome.subtitle), findsOneWidget);
         expect(find.text(t.onboarding.nav.getStarted), findsOneWidget);
       }
     });
