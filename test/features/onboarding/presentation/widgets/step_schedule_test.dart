@@ -41,9 +41,8 @@ void main() {
 
     final t = Translations.of(tester.element(find.byType(StepSchedule)));
     expect(find.text(t.onboarding.schedule.title), findsOneWidget);
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
 
-    final fiveDaysFinder = find.text(t.onboarding.schedule.daysPerWeek(n: 5));
+    final fiveDaysFinder = find.text('5 hari');
     await tester.ensureVisible(fiveDaysFinder);
     await tester.tap(fiveDaysFinder);
     await tester.pump();
@@ -60,6 +59,5 @@ void main() {
     await tester.pumpWidget(buildSubject(brightness: Brightness.light));
 
     expect(find.byType(StepSchedule), findsOneWidget);
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
   });
 }

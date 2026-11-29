@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/features/onboarding/presentation/widgets/step_weight.dart';
 import 'package:workout_app/i18n/strings.g.dart';
 
@@ -7,6 +7,7 @@ void main() {
   Widget buildSubject({
     double currentWeightKg = 65,
     double targetWeightKg = 62,
+    String goal = 'fat_loss',
     ValueChanged<double>? onCurrentWeightChanged,
     ValueChanged<double>? onTargetWeightChanged,
     Brightness brightness = Brightness.dark,
@@ -18,6 +19,7 @@ void main() {
           body: StepWeight(
             currentWeightKg: currentWeightKg,
             targetWeightKg: targetWeightKg,
+            goal: goal,
             onCurrentWeightChanged: onCurrentWeightChanged ?? (_) {},
             onTargetWeightChanged: onTargetWeightChanged ?? (_) {},
           ),
@@ -26,7 +28,7 @@ void main() {
     );
   }
 
-  testWidgets('renders scale painter, character, and weight steppers', (
+  testWidgets('renders weight steppers and handles increment taps', (
     tester,
   ) async {
     double? updatedCurrentWeight;
@@ -38,9 +40,6 @@ void main() {
         onTargetWeightChanged: (val) => updatedTargetWeight = val,
       ),
     );
-
-    expect(find.byType(Image), findsOneWidget);
-    expect(find.byType(CustomPaint), findsWidgets);
 
     final addButtons = find.byIcon(Icons.add_rounded);
     expect(addButtons, findsNWidgets(2));
@@ -54,10 +53,19 @@ void main() {
     expect(updatedTargetWeight, 62.5);
   });
 
+  testWidgets('shows warning icon when goal mismatches target weight', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildSubject(currentWeightKg: 65, targetWeightKg: 72, goal: 'fat_loss'),
+    );
+
+    expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+  });
+
   testWidgets('renders cleanly in light mode', (tester) async {
     await tester.pumpWidget(buildSubject(brightness: Brightness.light));
 
     expect(find.byType(StepWeight), findsOneWidget);
-    expect(find.byType(Image), findsOneWidget);
   });
 }

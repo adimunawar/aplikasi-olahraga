@@ -270,6 +270,16 @@ If a change touches Android/native configuration, build the affected Android var
 
 Do not weaken analyzer rules, delete/skip tests, suppress lints broadly, or change CI to make a failing change appear green. Any justified exception MUST be narrow, documented, and reviewed.
 
+### 11.1 Test directory structure (Mandatory 1:1 mirror with `lib/`)
+
+- All unit and widget tests under `test/` MUST mirror the exact feature and layer path of the source file under `lib/`:
+  - `lib/core/<subpath>/<file>.dart` → `test/core/<subpath>/<file>_test.dart`
+  - `lib/features/<feature>/domain/<subpath>/<file>.dart` → `test/features/<feature>/domain/<subpath>/<file>_test.dart`
+  - `lib/features/<feature>/data/<subpath>/<file>.dart` → `test/features/<feature>/data/<subpath>/<file>_test.dart`
+  - `lib/features/<feature>/presentation/{controllers,screens,widgets}/<file>.dart` → `test/features/<feature>/presentation/{controllers,screens,widgets}/<file>_test.dart`
+- Do NOT place unit or screen/flow tests directly at the root of `test/features/<feature>/` or invent separate top-level `unit/` / `widget/` buckets inside a feature test directory.
+- End-to-end integration tests MUST live under `integration_test/` at the repository root.
+
 ## 12. Change and pull-request discipline
 
 - Use a focused branch: feat/<name>, fix/<name>, refactor/<name>, docs/<name>, test/<name>, or chore/<name>.
@@ -291,7 +301,7 @@ A change is complete only when:
 - Dark mode and light mode visual fidelity and contrast are confirmed.
 - UI screens adhere strictly to the modular component rule: high-level composition only (under 150–200 lines) with distinct sections, cards, and dialogs extracted into separate widget files in `widgets/`.
 - Code follows the dependency and ownership rules above.
-- Mandatory test coverage is provided: all new or modified features include unit/widget tests, all bug fixes include regression tests, and all relevant tests pass.
+- Mandatory test coverage and verification are completed: all new or modified features include unit, widget, and integration tests (where applicable), all bug fixes include regression tests, and **never declare any change complete until all relevant tests, `flutter analyze`, and `dart format` checks have actually been run and verified passing**.
 - No secrets or personal data are exposed.
 - Documentation and changelog are updated where required.
 - The pull request summary accurately reports the work and verification.
