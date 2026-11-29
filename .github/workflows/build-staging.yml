@@ -80,6 +80,46 @@ jobs:
           printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/src/staging/google-services.json
           test -s android/app/src/staging/google-services.json
 
+      - name: Strip dev-only integration_test plugin for release build
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import re
+
+          deps_path = pathlib.Path(".flutter-plugins-dependencies")
+          if deps_path.exists():
+              data = json.loads(deps_path.read_text(encoding="utf-8"))
+              plugins = data.get("plugins", {})
+              for platform, items in list(plugins.items()):
+                  if isinstance(items, list):
+                      plugins[platform] = [
+                          p for p in items
+                          if not (isinstance(p, dict) and p.get("name") == "integration_test")
+                      ]
+              if isinstance(data.get("dependencyGraph"), list):
+                  data["dependencyGraph"] = [
+                      node for node in data["dependencyGraph"]
+                      if not (isinstance(node, dict) and node.get("name") == "integration_test")
+                  ]
+              deps_path.write_text(json.dumps(data), encoding="utf-8")
+              print("Removed integration_test from .flutter-plugins-dependencies")
+
+          reg_path = pathlib.Path("android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java")
+          if reg_path.exists():
+              src = reg_path.read_text(encoding="utf-8")
+              pattern = re.compile(
+                  r"\s*try\s*\{\s*flutterEngine\.getPlugins\(\)\.add\(new\s+dev\.flutter\.plugins\.integration_test\.IntegrationTestPlugin\(\)\);\s*\}\s*catch\s*\([^)]*\)\s*\{[^}]*\}",
+                  re.MULTILINE,
+              )
+              updated, count = pattern.subn("", src)
+              if count:
+                  reg_path.write_text(updated, encoding="utf-8")
+                  print(f"Removed {count} IntegrationTestPlugin block(s) from GeneratedPluginRegistrant.java")
+          PY
+
       - name: Build Staging APK
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
