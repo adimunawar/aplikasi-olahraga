@@ -83,11 +83,15 @@
   "schedule": {
     "title": "How often can you work out?",
     "subtitle": "Choose a weekly workout schedule that fits your lifestyle.",
+    "frequencyTitle": "Training frequency",
+    "frequencySubtitle": "How many days per week can you work out?",
     "daysPerWeek": {
       "one": "$n day / week",
       "other": "$n days / week"
     },
     "sessionDuration": "Session duration",
+    "durationSubtitle": "How long is each workout session?",
+    "weeklyEstimate": "Estimated weekly time",
     "minutes": "$n min"
   },
   "equipment": {

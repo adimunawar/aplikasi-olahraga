@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_typography.dart';
 import '../../../../i18n/strings.g.dart';
+import 'onboarding_step_header.dart';
 import 'step_equipment/step_equipment_widgets.dart';
 
 /// Step 7 of 8: What equipment do you have? (Light & Dark Mode)
@@ -36,7 +36,6 @@ class StepEquipment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Translations.of(context).onboarding.equipment;
-    final colorScheme = Theme.of(context).colorScheme;
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -44,25 +43,7 @@ class StepEquipment extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            t.title,
-            style: AppTypography.displayMedium.copyWith(
-              fontWeight: FontWeight.w900,
-              fontStyle: FontStyle.italic,
-              fontSize: 26,
-              height: 1.15,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            t.subtitle,
-            style: AppTypography.bodySmall.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              fontSize: 13,
-              height: 1.4,
-            ),
-          ),
+          OnboardingStepHeader(title: t.title, subtitle: t.subtitle),
           const SizedBox(height: 20),
           GridView.builder(
             shrinkWrap: true,

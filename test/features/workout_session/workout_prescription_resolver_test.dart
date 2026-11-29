@@ -5,7 +5,7 @@ import 'package:workout_app/features/program/domain/models/program_day.dart';
 import 'package:workout_app/features/workout_session/domain/models/exercise_prescription.dart';
 import 'package:workout_app/features/workout_session/domain/services/workout_prescription_resolver.dart';
 
-import '../onboarding/mock_exercise_factory.dart';
+import '../program/domain/services/mock_exercise_factory.dart';
 
 ProgramDay _day(List<WorkoutItem> items) {
   return ProgramDay(

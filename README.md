@@ -81,7 +81,8 @@ See [Data and synchronization](docs/DATA_AND_SYNC.md) and [Security](SECURITY.md
 ├── supabase/
 │   ├── migrations/           # Forward-only database and RLS migrations
 │   └── seed_exercises.sql    # Exercise catalog seed data
-├── test/                     # Unit, widget, and feature tests
+├── test/                     # Unit and widget tests (1:1 mirror of lib/)
+├── integration_test/         # End-to-end device/emulator integration tests
 ├── docs/                     # Development, data, testing, release, and ADR documents
 └── .github/workflows/        # CI and Android staging distribution
 ```

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_typography.dart';
 import '../../../../i18n/strings.g.dart';
+import 'onboarding_step_header.dart';
 import 'step_limitations/step_limitations_widgets.dart';
 
 /// Step 8 of 8: Any limitations or considerations? (Light & Dark Mode)
@@ -27,7 +27,6 @@ class StepLimitations extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Translations.of(context).onboarding.limitations;
-    final colorScheme = Theme.of(context).colorScheme;
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -35,25 +34,7 @@ class StepLimitations extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            t.title,
-            style: AppTypography.displayMedium.copyWith(
-              fontWeight: FontWeight.w900,
-              fontStyle: FontStyle.italic,
-              fontSize: 26,
-              height: 1.15,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            t.subtitle,
-            style: AppTypography.bodySmall.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              fontSize: 13,
-              height: 1.4,
-            ),
-          ),
+          OnboardingStepHeader(title: t.title, subtitle: t.subtitle),
           const SizedBox(height: 20),
           for (final opt in t.options) ...[
             LimitationCard(

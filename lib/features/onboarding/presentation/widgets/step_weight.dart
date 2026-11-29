@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_typography.dart';
 import '../../../../i18n/strings.g.dart';
+import 'onboarding_step_header.dart';
 import 'onboarding_stepper_card.dart';
 import 'step_weight/step_weight_widgets.dart';
 
@@ -10,6 +10,7 @@ class StepWeight extends StatelessWidget {
   final double currentWeightKg;
   final double targetWeightKg;
   final String gender;
+  final String goal;
   final ValueChanged<double> onCurrentWeightChanged;
   final ValueChanged<double> onTargetWeightChanged;
 
@@ -18,6 +19,7 @@ class StepWeight extends StatelessWidget {
     required this.currentWeightKg,
     required this.targetWeightKg,
     this.gender = 'male',
+    this.goal = 'muscle_gain',
     required this.onCurrentWeightChanged,
     required this.onTargetWeightChanged,
   });
@@ -28,12 +30,13 @@ class StepWeight extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Translations.of(context).onboarding.bodyTarget;
-    final colorScheme = Theme.of(context).colorScheme;
 
     final diff = targetWeightKg - currentWeightKg;
     final absDiff = diff.abs();
     final isGain = diff > 0.05;
     final isLoss = diff < -0.05;
+    final hasGoalMismatch =
+        (goal == 'fat_loss' && isGain) || (goal == 'muscle_gain' && isLoss);
 
     final insightTitle = isGain
         ? t.insight.gainTitle(diff: diff.toStringAsFixed(1))
@@ -59,26 +62,7 @@ class StepWeight extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            t.currentWeight,
-            style: AppTypography.displayMedium.copyWith(
-              fontWeight: FontWeight.w900,
-              fontStyle: FontStyle.italic,
-              fontSize: 26,
-              height: 1.15,
-              letterSpacing: -0.5,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            t.subtitle,
-            style: AppTypography.bodySmall.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              fontSize: 13,
-              height: 1.4,
-            ),
-          ),
+          OnboardingStepHeader(title: t.currentWeight, subtitle: t.subtitle),
           const SizedBox(height: 14),
           SizedBox(
             height: MediaQuery.of(context).size.height * 0.5,
@@ -137,7 +121,11 @@ class StepWeight extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          InsightBannerCard(title: insightTitle, hint: insightHint),
+          InsightBannerCard(
+            title: insightTitle,
+            hint: insightHint,
+            isWarning: hasGoalMismatch,
+          ),
           const SizedBox(height: 16),
         ],
       ),

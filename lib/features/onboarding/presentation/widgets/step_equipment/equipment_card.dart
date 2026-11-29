@@ -108,24 +108,42 @@ class EquipmentCard extends StatelessWidget {
                       isSelected: isSelected,
                       foregroundColor: foregroundColor,
                     ),
-                  if (isSelected)
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: colorScheme.onPrimary,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.check_rounded,
-                          size: 14,
-                          color: colorScheme.primary,
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: 22,
+                      height: 22,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? colorScheme.onPrimary
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(7),
+                        border: Border.all(
+                          color: isSelected
+                              ? colorScheme.onPrimary
+                              : colorScheme.onSurfaceVariant.withValues(
+                                  alpha: 0.55,
+                                ),
+                          width: 1.6,
                         ),
                       ),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 180),
+                        transitionBuilder: (child, animation) =>
+                            ScaleTransition(scale: animation, child: child),
+                        child: isSelected
+                            ? Icon(
+                                Icons.check_rounded,
+                                key: const ValueKey('checked'),
+                                size: 14,
+                                color: colorScheme.primary,
+                              )
+                            : const SizedBox.shrink(key: ValueKey('unchecked')),
+                      ),
                     ),
+                  ),
                 ],
               ),
             ),

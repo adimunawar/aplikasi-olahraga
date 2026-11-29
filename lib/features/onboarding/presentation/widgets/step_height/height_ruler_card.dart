@@ -76,30 +76,53 @@ class _HeightRulerCardState extends State<HeightRulerCard> {
             ],
           ),
           const SizedBox(height: 6),
-          Center(
-            child: RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: '${widget.heightCm.round()} ',
-                    style: AppTypography.displayMedium.copyWith(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
-                      fontStyle: FontStyle.italic,
-                      color: colorScheme.onSurface,
-                    ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _RulerStepButton(
+                icon: Icons.remove_rounded,
+                enabled: widget.heightCm > widget.minHeightCm,
+                onTap: () => widget.onChanged(
+                  (widget.heightCm - 1).clamp(
+                    widget.minHeightCm,
+                    widget.maxHeightCm,
                   ),
-                  TextSpan(
-                    text: widget.unit,
-                    style: AppTypography.bodySmall.copyWith(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              RichText(
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '${widget.heightCm.round()} ',
+                      style: AppTypography.displayMedium.copyWith(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w900,
+                        fontStyle: FontStyle.italic,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    TextSpan(
+                      text: widget.unit,
+                      style: AppTypography.bodySmall.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _RulerStepButton(
+                icon: Icons.add_rounded,
+                enabled: widget.heightCm < widget.maxHeightCm,
+                onTap: () => widget.onChanged(
+                  (widget.heightCm + 1).clamp(
+                    widget.minHeightCm,
+                    widget.maxHeightCm,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           GestureDetector(
@@ -139,6 +162,43 @@ class _HeightRulerCardState extends State<HeightRulerCard> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _RulerStepButton extends StatelessWidget {
+  final IconData icon;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  const _RulerStepButton({
+    required this.icon,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Material(
+      color: colorScheme.surfaceContainerHighest,
+      shape: const CircleBorder(),
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Icon(
+            icon,
+            size: 20,
+            color: enabled
+                ? colorScheme.onSurface
+                : colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+          ),
+        ),
       ),
     );
   }

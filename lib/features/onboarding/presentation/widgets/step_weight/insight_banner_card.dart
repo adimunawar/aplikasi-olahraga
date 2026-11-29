@@ -6,26 +6,36 @@ import '../../../../../core/theme/app_typography.dart';
 class InsightBannerCard extends StatelessWidget {
   final String title;
   final String hint;
+  final bool isWarning;
 
-  const InsightBannerCard({super.key, required this.title, required this.hint});
+  const InsightBannerCard({
+    super.key,
+    required this.title,
+    required this.hint,
+    this.isWarning = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final colorScheme = theme.colorScheme;
+    final containerColor = isWarning
+        ? colorScheme.errorContainer.withValues(alpha: isDark ? 0.45 : 0.7)
+        : colorScheme.primaryContainer.withValues(alpha: isDark ? 0.45 : 0.7);
+    final borderColor = isWarning
+        ? colorScheme.error.withValues(alpha: 0.45)
+        : colorScheme.primary.withValues(alpha: 0.35);
+    final iconColor = isWarning
+        ? colorScheme.error
+        : (isDark ? colorScheme.primary : AppColors.greenBrand);
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: colorScheme.primaryContainer.withValues(
-          alpha: isDark ? 0.45 : 0.7,
-        ),
+        color: containerColor,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colorScheme.primary.withValues(alpha: 0.35),
-          width: 1.2,
-        ),
+        border: Border.all(color: borderColor, width: 1.2),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,13 +43,15 @@ class InsightBannerCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: colorScheme.primary.withValues(alpha: 0.2),
+              color: iconColor.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
             child: Icon(
-              Icons.track_changes_rounded,
+              isWarning
+                  ? Icons.warning_amber_rounded
+                  : Icons.track_changes_rounded,
               size: 18,
-              color: isDark ? colorScheme.primary : AppColors.greenBrand,
+              color: iconColor,
             ),
           ),
           const SizedBox(width: 10),

@@ -938,6 +938,10 @@ class _Translations$onboarding$schedule$en
   String get subtitle =>
       'Choose a weekly workout schedule that fits your lifestyle.';
   @override
+  String get frequencyTitle => 'Training frequency';
+  @override
+  String get frequencySubtitle => 'How many days per week can you work out?';
+  @override
   String daysPerWeek({required num n}) =>
       (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(
         n,
@@ -946,6 +950,10 @@ class _Translations$onboarding$schedule$en
       );
   @override
   String get sessionDuration => 'Session duration';
+  @override
+  String get durationSubtitle => 'How long is each workout session?';
+  @override
+  String get weeklyEstimate => 'Estimated weekly time';
   @override
   String minutes({required Object n}) => '${n} min';
 }
@@ -2699,6 +2707,9 @@ extension on TranslationsEn {
       'onboarding.schedule.title' => 'How often can you work out?',
       'onboarding.schedule.subtitle' =>
         'Choose a weekly workout schedule that fits your lifestyle.',
+      'onboarding.schedule.frequencyTitle' => 'Training frequency',
+      'onboarding.schedule.frequencySubtitle' =>
+        'How many days per week can you work out?',
       'onboarding.schedule.daysPerWeek' =>
         ({required num n}) =>
             (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(
@@ -2707,6 +2718,9 @@ extension on TranslationsEn {
               other: '${n} days / week',
             ),
       'onboarding.schedule.sessionDuration' => 'Session duration',
+      'onboarding.schedule.durationSubtitle' =>
+        'How long is each workout session?',
+      'onboarding.schedule.weeklyEstimate' => 'Estimated weekly time',
       'onboarding.schedule.minutes' => ({required Object n}) => '${n} min',
       'onboarding.equipment.title' => 'What equipment do you have?',
       'onboarding.equipment.subtitle' => 'Select all that apply.',

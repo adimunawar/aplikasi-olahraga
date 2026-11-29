@@ -8,6 +8,7 @@ void main() {
     double currentWeightKg = 65,
     double targetWeightKg = 62,
     String gender = 'male',
+    String goal = 'fat_loss',
     ValueChanged<double>? onCurrentWeightChanged,
     ValueChanged<double>? onTargetWeightChanged,
     Brightness brightness = Brightness.dark,
@@ -20,6 +21,7 @@ void main() {
             currentWeightKg: currentWeightKg,
             targetWeightKg: targetWeightKg,
             gender: gender,
+            goal: goal,
             onCurrentWeightChanged: onCurrentWeightChanged ?? (_) {},
             onTargetWeightChanged: onTargetWeightChanged ?? (_) {},
           ),
@@ -66,6 +68,16 @@ void main() {
       (image.image as AssetImage).assetName,
       'assets/images/women_full_body.webp',
     );
+  });
+
+  testWidgets('shows warning icon when goal mismatches target weight', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildSubject(currentWeightKg: 65, targetWeightKg: 72, goal: 'fat_loss'),
+    );
+
+    expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
   });
 
   testWidgets('renders cleanly in light mode', (tester) async {

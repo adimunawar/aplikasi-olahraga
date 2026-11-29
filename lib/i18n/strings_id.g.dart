@@ -989,6 +989,13 @@ class Translations$onboarding$schedule$id {
   String get subtitle =>
       'Pilih jadwal latihan mingguan yang cocok dengan gaya hidup kamu.';
 
+  /// id: 'Frekuensi latihan'
+  String get frequencyTitle => 'Frekuensi latihan';
+
+  /// id: 'Berapa hari dalam seminggu kamu bisa latihan?'
+  String get frequencySubtitle =>
+      'Berapa hari dalam seminggu kamu bisa latihan?';
+
   /// id: '(other) {$n hari / minggu}'
   String daysPerWeek({required num n}) =>
       (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('id'))(
@@ -996,8 +1003,14 @@ class Translations$onboarding$schedule$id {
         other: '${n} hari / minggu',
       );
 
-  /// id: 'Durasi sesi'
-  String get sessionDuration => 'Durasi sesi';
+  /// id: 'Durasi tiap sesi'
+  String get sessionDuration => 'Durasi tiap sesi';
+
+  /// id: 'Berapa lama waktu latihan setiap sesi?'
+  String get durationSubtitle => 'Berapa lama waktu latihan setiap sesi?';
+
+  /// id: 'Estimasi waktu mingguan'
+  String get weeklyEstimate => 'Estimasi waktu mingguan';
 
   /// id: '$n menit'
   String minutes({required Object n}) => '${n} menit';
@@ -2792,13 +2805,19 @@ extension on Translations {
       'onboarding.schedule.title' => 'Seberapa sering kamu bisa latihan?',
       'onboarding.schedule.subtitle' =>
         'Pilih jadwal latihan mingguan yang cocok dengan gaya hidup kamu.',
+      'onboarding.schedule.frequencyTitle' => 'Frekuensi latihan',
+      'onboarding.schedule.frequencySubtitle' =>
+        'Berapa hari dalam seminggu kamu bisa latihan?',
       'onboarding.schedule.daysPerWeek' =>
         ({required num n}) =>
             (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('id'))(
               n,
               other: '${n} hari / minggu',
             ),
-      'onboarding.schedule.sessionDuration' => 'Durasi sesi',
+      'onboarding.schedule.sessionDuration' => 'Durasi tiap sesi',
+      'onboarding.schedule.durationSubtitle' =>
+        'Berapa lama waktu latihan setiap sesi?',
+      'onboarding.schedule.weeklyEstimate' => 'Estimasi waktu mingguan',
       'onboarding.schedule.minutes' => ({required Object n}) => '${n} menit',
       'onboarding.equipment.title' => 'Peralatan apa yang kamu punya?',
       'onboarding.equipment.subtitle' => 'Pilih semua yang sesuai.',

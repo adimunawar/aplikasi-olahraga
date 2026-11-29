@@ -103,6 +103,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     currentWeightKg: state.currentWeightKg,
                     targetWeightKg: state.targetWeightKg,
                     gender: state.gender,
+                    goal: state.goal,
                     onCurrentWeightChanged: controller.setCurrentWeightKg,
                     onTargetWeightChanged: controller.setTargetWeightKg,
                   ),

@@ -132,14 +132,16 @@ class LimitationCard extends StatelessWidget {
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(7),
                     color: isSelected
                         ? colorScheme.onPrimary
                         : Colors.transparent,
                     border: Border.all(
                       color: isSelected
                           ? colorScheme.onPrimary
-                          : colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                          : colorScheme.onSurfaceVariant.withValues(
+                              alpha: 0.55,
+                            ),
                       width: 1.6,
                     ),
                   ),

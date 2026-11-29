@@ -83,10 +83,14 @@
   "schedule": {
     "title": "Seberapa sering kamu bisa latihan?",
     "subtitle": "Pilih jadwal latihan mingguan yang cocok dengan gaya hidup kamu.",
+    "frequencyTitle": "Frekuensi latihan",
+    "frequencySubtitle": "Berapa hari dalam seminggu kamu bisa latihan?",
     "daysPerWeek": {
       "other": "$n hari / minggu"
     },
-    "sessionDuration": "Durasi sesi",
+    "sessionDuration": "Durasi tiap sesi",
+    "durationSubtitle": "Berapa lama waktu latihan setiap sesi?",
+    "weeklyEstimate": "Estimasi waktu mingguan",
     "minutes": "$n menit"
   },
   "equipment": {

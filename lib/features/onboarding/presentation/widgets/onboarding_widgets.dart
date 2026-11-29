@@ -1,5 +1,6 @@
 export 'onboarding_bottom_bar.dart';
 export 'onboarding_dots_indicator.dart';
+export 'onboarding_step_header.dart';
 export 'onboarding_stepper_card.dart';
 export 'onboarding_top_header.dart';
 export 'step_about.dart';

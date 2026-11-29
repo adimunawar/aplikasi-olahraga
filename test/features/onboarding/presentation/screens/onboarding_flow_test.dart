@@ -95,18 +95,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('2 hari / minggu'), findsOneWidget);
-      expect(find.text('3 hari / minggu'), findsOneWidget);
-      expect(find.text('4 hari / minggu'), findsOneWidget);
-      expect(find.text('5 hari / minggu'), findsOneWidget);
-      expect(find.text('6 hari / minggu'), findsOneWidget);
+      expect(find.text('2 hari'), findsOneWidget);
+      expect(find.text('3 hari'), findsOneWidget);
+      expect(find.text('4 hari'), findsOneWidget);
+      expect(find.text('5 hari'), findsOneWidget);
+      expect(find.text('6 hari'), findsOneWidget);
 
       expect(find.text('30 menit'), findsOneWidget);
       expect(find.text('45 menit'), findsOneWidget);
       expect(find.text('60 menit'), findsOneWidget);
 
       // Select 5 days / week
-      final fiveDays = find.text('5 hari / minggu');
+      final fiveDays = find.text('5 hari');
       await tester.ensureVisible(fiveDays);
       await tester.tap(fiveDays);
       await tester.pumpAndSettle();
