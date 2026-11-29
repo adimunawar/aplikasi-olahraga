@@ -1,101 +1,112 @@
 # Workout Coach
 
-A personalized home-workout application built with Flutter. The project combines workout planning, exercise guidance, active training sessions, progression logic, and progress tracking with a local-first data foundation.
+**A Flutter home-workout app built around structured training, guided exercise sessions, and explainable progression.**
 
-> **Project status:** Active portfolio project. The repository contains working product flows and engineering foundations, while several areas are still being hardened. Read the documentation and current code before treating any capability as production-ready.
+Workout Coach helps people plan and complete workouts at home, record set-level performance, and understand what to do next. It is also an engineering portfolio project demonstrating Flutter application architecture, local-first data handling, workout-domain logic, and automated quality workflows.
 
-## Product overview
+> **Project status:** Active portfolio project — not yet production-ready. Android is the primary development and verification target. Some product, persistence, and platform gaps remain; see [known limitations](#known-limitations) and the [delivery status](docs/PRODUCT_SCOPE_AND_STATUS.md).
 
-Workout Coach is designed to help people train consistently at home with structured programs and useful feedback after each session.
+## Product at a glance
 
-The current implementation includes:
+- **Platform:** Flutter / Dart, Android-focused
+- **Product focus:** Home workouts, beginner-friendly guidance, training consistency
+- **State management:** Riverpod 2.x
+- **Navigation:** GoRouter
+- **Local data:** SQLite on native platforms
+- **Remote catalog:** Supabase
+- **Media:** Remote exercise video with image fallback
+- **Quality:** Flutter analyze, automated tests, GitHub Actions
 
-- Personalized onboarding and workout preferences.
-- Dynamic workout-program generation from a user profile and exercise catalog.
-- Exercise catalog and exercise-detail experiences.
-- Exercise demonstration playback from remote video URLs.
-- Active workout sessions with sets, repetitions/time targets, rest periods, and session recovery.
-- Set-level training records, including RIR-related fields.
-- A rule-based progression engine that evaluates training performance and produces explainable progression decisions.
-- Workout history, body measurements, progress metrics, and nutrition guidance screens.
-- Comprehensive Dark Mode and Light Mode support with accessibility-conscious contrast and semantic theming.
-- Multiplatform architecture supporting native mobile (Android/iOS) and Flutter Web via WebAssembly (WASM).
-- Indonesian and English localization infrastructure.
-- Optional Firebase Analytics and Crashlytics integration.
+## What the app does
 
-The list describes implemented areas in the repository; it is not a claim that every flow is complete on every platform. See [Known limitations](#known-limitations).
+| Experience | Current implementation |
+|---|---|
+| Personalized onboarding | Collects fitness goals, experience, body profile, equipment, limitations, schedule, and preferred duration |
+| Program planning | Generates a workout plan from supported predefined templates |
+| Exercise library | Browse exercises and view instructions, target muscles, tips, and common mistakes |
+| Guided workout | Record sets, reps or duration, RIR-related inputs, and rest periods |
+| Session recovery | Persist and restore an in-progress workout with previously recorded sets |
+| Training progression | Apply deterministic rules to suggest progress, maintain, regress, recover, or reassess |
+| Workout summary | Present session results and explain progression decisions |
+| Progress tracking | Provide workout history and body/progress views; some analytics still need data-correctness hardening |
+
+Feature presence does not imply every edge case or platform has been fully verified. The [product delivery checklist](docs/PRODUCT_SCOPE_AND_STATUS.md) records implemented, partial, and future work.
 
 ## Engineering highlights
 
-| Concern | Current approach |
+### Feature-first, layered structure
+
+The application separates presentation, application orchestration, domain rules, and data access. The intended dependency direction is:
+
+```text
+Presentation (screens, widgets)
+        ↓
+Riverpod controllers / application services
+        ↓
+Domain models, rules, repository contracts
+        ↓
+Data repositories and data sources
+        ↓
+SQLite (local) / Supabase (remote catalog)
+```
+
+This is a pragmatic architecture rather than a claim that every legacy feature has been fully migrated. Known exceptions and refactoring targets are documented in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+### Local-first workout data
+
+- SQLite is the native persistence baseline for profile, workout, and progress records.
+- The exercise catalog is remotely managed through Supabase and cached locally when available.
+- Workout sessions and set-level records are persisted locally so an in-progress session can be recovered.
+- Personal Cloud Sync is guarded by authenticated-account eligibility and explicit consent. A complete end-to-end sync journey and durable retry/outbox behavior are not yet verified.
+
+### Explainable progression rules
+
+The progression engine is implemented as deterministic domain logic rather than widget-level calculations. It evaluates recorded performance and safety-related inputs to produce outcomes such as progress, maintain, regress, recover, or reassess. The decision and its reason can be presented in the workout-summary flow.
+
+### Engineering quality
+
+- Unit and widget tests for selected program, progression, workout-session, and UI behavior.
+- GitHub Actions for formatting/analyzer and automated test validation on configured pull requests.
+- Android staging build and distribution workflow configuration.
+- Repository guidance covering architecture, security, testing, contribution, and release operations.
+
+## Screenshots and product walkthrough
+
+A visual walkthrough is being prepared. The repository currently contains character and exercise assets, but not a verified set of current in-app screenshots. Screenshots should be captured from the running build rather than using mockups that could misrepresent the implementation.
+
+Recommended walkthrough:
+1. Onboarding and plan creation.
+2. Home screen and active program.
+3. Exercise detail and movement guidance.
+4. Active workout, set recording, and rest timer.
+5. Workout completion and progression explanation.
+6. Progress history.
+
+## Tech stack
+
+| Area | Technology |
 |---|---|
-| Client | Flutter / Dart (Native Android/iOS & Flutter Web with WebAssembly/WASM) |
-| UI & Theming | Material 3 with full Dark Mode and Light Mode support (`AppTheme`) |
-| State management | Riverpod 2.x (`flutter_riverpod`) |
-| Navigation | GoRouter (`go_router`) |
-| Local persistence | SQLite through `sqflite` (Native) & `sqflite_common_ffi_web` via WebAssembly + IndexedDB (Web) |
-| Remote catalog and optional cloud data | Supabase (`supabase_flutter`) |
-| Media delivery | Remote media URLs, including R2 proxy resolution |
-| Video playback | `video_player` |
-| Crash reporting and analytics | Firebase Crashlytics and Analytics |
-| Localization | `slang` / `slang_flutter` |
-| Quality & Verification | Strict automated test requirement for every feature/fix (unit, widget, integration) |
-| CI | GitHub Actions |
-| Android tester distribution | Firebase App Distribution |
+| App framework | Flutter / Dart |
+| State management | Riverpod 2.x |
+| Routing | GoRouter |
+| Local persistence | SQLite / sqflite |
+| Remote backend | Supabase |
+| Video | video_player |
+| Preferences | shared_preferences |
+| Localization | slang (Indonesian and English) |
+| Monitoring | Firebase Crashlytics and Analytics (optional runtime integration) |
+| CI/CD | GitHub Actions, Firebase App Distribution |
 
-### Architecture at a glance
-
-**Flutter Screens and Widgets** → **Riverpod Controllers and State** → **Application Services / Use Cases** → **Domain Models and Repository Contracts** → **Repository Implementations** → **SQLite and Supabase**
-
-Media is delivered through remote storage/CDN URLs. Firebase provides optional crash reporting and analytics on supported native platforms.
-
-The flow describes intended dependency boundaries. Some legacy screens still construct repositories or access the database directly; those areas are documented as refactoring work in [ARCHITECTURE.md](ARCHITECTURE.md).
-
-### Data ownership
-
-- The exercise and published-program catalog is remote-managed through Supabase and cached locally for application use.
-- SQLite is the local persistence baseline for personal profile, workout, and progress data.
-- Personal cloud synchronization requires a non-anonymous Supabase Auth session and explicit Cloud Sync consent for that account.
-- Exercise videos are referenced by URL; large media files are not intended to be bundled into the application.
-- Flutter Web uses SQLite compiled to WebAssembly with persistent browser storage in IndexedDB through `sqflite_common_ffi_web`; native platforms use the `sqflite` plugin.
-
-For Web setup, local development, generated WASM/worker assets, and platform limitations, see [Flutter Web Local Database](docs/WEB_DATABASE.md).
-
-See [Data and synchronization](docs/DATA_AND_SYNC.md) and [Security](SECURITY.md).
-
-## Repository layout
-
-```
-.
-├── AGENTS.md                 # Mandatory engineering rules for contributors and agents
-├── ARCHITECTURE.md           # Current architecture and known boundaries
-├── README.md                 # Project overview and entry point
-├── CONTRIBUTING.md           # Branch, commit, and pull-request workflow
-├── CHANGELOG.md              # User-visible change history
-├── SECURITY.md               # Vulnerability reporting and security baseline
-├── lib/
-│   ├── core/                 # Shared configuration, database, routing, theme, services
-│   ├── features/             # Feature-first application modules
-│   └── i18n/                 # Generated localization resources
-├── assets/                   # Bundled images and required static assets
-├── supabase/
-│   ├── migrations/           # Forward-only database and RLS migrations
-│   └── seed_exercises.sql    # Exercise catalog seed data
-├── test/                     # Unit, widget, and feature tests
-├── docs/                     # Development, data, testing, release, and ADR documents
-└── .github/workflows/        # CI and Android staging distribution
-```
-
-## Getting started
+## Run locally
 
 ### Prerequisites
 
-- Flutter **3.50.0** (the version pinned in GitHub Actions).
-- Dart SDK compatible with the constraint in pubspec.yaml (currently ^3.13.7).
-- Android Studio / Android SDK for Android development.
-- JDK 17 for Android Gradle builds.
-- Supabase project access for remote catalog functionality.
-- Android Firebase configuration for builds that apply the Google Services Gradle plugin.
+- Flutter **3.50.0** (the version pinned by the current CI workflow)
+- Dart SDK compatible with `pubspec.yaml` (`^3.13.7`)
+- Android Studio and Android SDK
+- JDK 17 for Android builds
+- Supabase project configuration for remote exercise-catalog functionality
+- Android `google-services.json` for build paths that apply the Google Services Gradle plugin
 
 ### Install dependencies
 
@@ -105,12 +116,10 @@ flutter pub get
 
 ### Configure Supabase
 
-The app reads these compile-time values:
+The app accepts these Dart defines:
 
-- SUPABASE_URL
-- SUPABASE_ANON_KEY
-
-The repository currently contains fallback public-client configuration in SupabaseConfig. For another environment, pass values with Dart defines rather than editing source:
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
 
 ```bash
 flutter run \
@@ -118,34 +127,29 @@ flutter run \
   --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_KEY
 ```
 
-A publishable/anon key is a client key, not a server secret. Database security MUST come from correct RLS policies and grants. Never use a Supabase service-role or secret key in the Flutter app.
+A publishable/anon key is a client key, not a server secret. Authorization must be enforced through database grants and Row Level Security (RLS). **Never put a Supabase service-role or secret key in the Flutter app.**
 
-### Configure Firebase on Android
+### Configure Firebase for Android
 
-The Firebase bootstrap is optional at runtime, but the Android Gradle plugin is configured for Google Services and the repository CI expects the native configuration file for release builds.
+Obtain the correct `google-services.json` for this app from Firebase and place it at:
 
-1. Obtain the Android app's google-services.json from the Firebase project.
-2. Place it at android/app/google-services.json.
-3. Keep it out of Git; the repository ignores this file.
-4. Follow [Firebase setup](docs/FIREBASE_SETUP.md) for CI secrets and collection behavior.
+```text
+android/app/google-services.json
+```
 
-For Android release signing, follow [Android release signing](docs/android-release-signing.md).
+Keep this file out of Git. See [Firebase setup](docs/FIREBASE_SETUP.md).
 
-### Run the application
-
-After local Android configuration is ready:
+### Run
 
 ```bash
 flutter run
 ```
 
-For a clean environment setup and platform caveats, read [Development setup](docs/DEVELOPMENT.md).
+For toolchain details, platform caveats, and environment setup, see [Development Setup](docs/DEVELOPMENT.md).
 
 ## Quality checks
 
-Every feature addition, modification, or bug fix MUST include automated tests (unit, widget, or integration tests). Untested features or fixes are not accepted.
-
-Run these commands before opening a pull request:
+Run the following commands before opening a pull request:
 
 ```bash
 dart format --output=none --set-exit-if-changed lib test
@@ -153,88 +157,37 @@ flutter analyze
 flutter test
 ```
 
-Generate local test coverage:
+The current CI workflow runs analysis and tests. Coverage is uploaded as an artifact; the repository does **not** currently enforce a minimum coverage percentage.
 
-```bash
-flutter test --coverage
-```
+## Known limitations
 
-The CI pipeline runs static analysis and tests on pull requests to develop, staging, and main. See [Testing and quality gates](docs/TESTING.md).
+The project is intentionally transparent about unfinished work:
 
-## CI/CD
+- Some progress and analytics paths still contain sample/fallback values that must be removed before presenting those metrics as real user activity.
+- SQLite upgrades exist through schema version 3, but migration handling still needs hardening: a compatibility helper suppresses errors and one schema check runs outside the versioned upgrade flow.
+- Some screens still access concrete repositories or the database singleton directly.
+- First-install exercise-catalog behavior needs a fully tested recovery path when the local cache is empty and the network is unavailable.
+- Cloud Sync has account and consent guards, but a complete authentication journey and durable retry/outbox mechanism are not yet verified.
+- Exercise media caching and guaranteed offline video playback are not implemented as a complete bounded-cache feature.
+- Android is the established CI/distribution target. iOS, Web, and desktop production support should not be assumed without platform-specific verification.
 
-- .github/workflows/flutter-ci.yml runs analysis and tests for pull requests targeting develop, staging, and main; it also validates pushes to main.
-- .github/workflows/build-staging.yml builds and distributes a signed Android staging APK when changes are pushed to staging.
-- Manual workflow dispatch on develop can run the configured signed APK build path.
-
-Release signing and Firebase distribution require repository secrets. See [Release process](docs/RELEASE.md).
+See [ARCHITECTURE.md](ARCHITECTURE.md) and [Product Scope & Delivery Status](docs/PRODUCT_SCOPE_AND_STATUS.md) for details and priorities.
 
 ## Documentation
 
-| Document | Purpose |
+| Document | What it covers |
 |---|---|
-| [AGENTS.md](AGENTS.md) | Mandatory rules for every feature, fix, refactor, and documentation change |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Layers, data flow, ownership, and known technical debt |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Branching, commits, pull requests, and review expectations |
-| [Development setup](docs/DEVELOPMENT.md) | Toolchain, environment, local setup, and run commands |
-| [Data and synchronization](docs/DATA_AND_SYNC.md) | Local persistence, catalog caching, Cloud Sync, and media |
-| [Testing](docs/TESTING.md) | Test strategy and required quality checks |
-| [Security](SECURITY.md) | Vulnerability reporting and security rules |
-| [Repository security](docs/REPOSITORY_SECURITY.md) | RLS, branch protections, and CI security configuration |
-| [Release](docs/RELEASE.md) | Android signing, staging, and distribution |
-| [ADRs](docs/adr/) | Records of important technical decisions |
-| [Firebase setup](docs/FIREBASE_SETUP.md) | Crashlytics and Analytics configuration |
-| [Product Scope & Delivery Status](docs/PRODUCT_SCOPE_AND_STATUS.md) | Product direction and implementation checklist, including current gaps |
-| [Code of Conduct](CODE_OF_CONDUCT.md) | Collaboration and participation expectations |
+| [Architecture](ARCHITECTURE.md) | Layer boundaries, data flow, current debt |
+| [Product scope & delivery status](docs/PRODUCT_SCOPE_AND_STATUS.md) | Implemented features, partial work, and roadmap |
+| [Development setup](docs/DEVELOPMENT.md) | Toolchain, configuration, and local run |
+| [Testing](docs/TESTING.md) | Test strategy and CI quality checks |
+| [Data & synchronization](docs/DATA_AND_SYNC.md) | Local data, catalog cache, and Cloud Sync |
+| [Security](SECURITY.md) | Vulnerability reporting and security requirements |
+| [Repository security](docs/REPOSITORY_SECURITY.md) | RLS, secrets, and branch protection |
+| [Release](docs/RELEASE.md) | Android build, signing, and distribution |
+| [Portfolio case study](docs/PORTFOLIO_CASE_STUDY.md) | Product problem, technical decisions, and honest project scope |
 
-## Known limitations and active hardening areas
+## About this project
 
-The following are known from the repository snapshot and MUST NOT be hidden in a project demonstration:
+Workout Coach is maintained by [Adi Munawar](https://github.com/adimunawar), a Flutter developer. The project is used to demonstrate product thinking and practical engineering decisions through a real application codebase.
 
-- AppDatabase is a large legacy persistence class. Its schema is still opened at version 1 and contains ad-hoc compatibility ALTER statements; a formal versioned migration sequence is needed.
-- Some screens still construct concrete repositories or call AppDatabase.instance directly. Dependency boundaries are being improved incrementally.
-- Progress-related code contains fallback/sample values. Those values must be removed from production data paths before presenting analytics as real user activity.
-- Exercise catalog first-install behavior needs an explicit, tested path for an empty local cache when the network is unavailable.
-- Cloud Sync has consent and account checks, but a complete in-app authentication journey and durable retry/outbox behavior must be verified before describing cloud synchronization as fully end-to-end.
-- Flutter Web persistence uses SQLite compiled to WebAssembly with IndexedDB storage; browser storage is origin/port-scoped and subject to browser clearing or eviction policies, and should not replace persistent cloud sync.
-- iOS and desktop release pipelines are not established by the current Android-focused CI workflows.
-
-## Project status and licensing
-
-This repository is maintained as a portfolio and engineering showcase. Product scope, implementation status, and known gaps are documented rather than implied.
-
-No open-source license is currently declared in this repository. Unless a license is added by the maintainer, do not assume permission to redistribute, modify, or use this code in another product.
-
-## Flutter Web & WebAssembly (WASM)
-
-The Web target compiles using Flutter Web (supporting WebAssembly/WASM) and uses `sqflite_common_ffi_web` to provide the same SQLite API with IndexedDB browser persistence.
-
-### First-time Web setup
-
-Generate the SQLite WebAssembly binary and worker assets beside `web/index.html`:
-
-```bash
-flutter pub get
-dart run sqflite_common_ffi_web:setup
-```
-
-This creates `web/sqlite3.wasm` and `web/sqflite_sw.js`. These assets are tracked in source control or generated during Web CI builds before `flutter build web`.
-
-### Running and building Web
-
-1. **Local development (Chrome):**
-   Use a stable port so browser IndexedDB data remains attached to the same origin:
-   ```bash
-   flutter run -d chrome --web-port 8080
-   ```
-2. **Build for production with WebAssembly (WASM):**
-   ```bash
-   flutter build web --wasm
-   ```
-   > **Note on HTTP Headers:** When deploying Flutter Web with WASM and multi-threading/shared workers, your web server or CDN (e.g., Cloudflare Pages, Netlify) must serve Cross-Origin Isolation headers. A pre-configured `web/_headers` file is provided:
-   > ```http
-   > Cross-Origin-Opener-Policy: same-origin
-   > Cross-Origin-Embedder-Policy: require-corp
-   > ```
-
-For further Web setup details, worker configurations, and platform notes, see [Flutter Web Local Database](docs/WEB_DATABASE.md).
