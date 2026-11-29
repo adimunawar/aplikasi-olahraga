@@ -139,7 +139,7 @@ These capabilities have code or user-facing screens, but known limitations preve
 - [ ] Supabase is used for remote catalog access, and personal Cloud Sync has account-eligibility and explicit-consent checks.
 - [ ] A complete in-app authentication journey and a durable synchronization workflow with retry/outbox handling have not been verified. Cloud Sync must not be described as fully end-to-end.
 - [ ] Supabase migration files and row-level security policies exist in the repository, but the presence of a migration file does not prove that it has been deployed and verified in the hosted project.
-- [ ] The SQLite schema still needs a formal, versioned migration sequence. The current database implementation contains legacy schema-update logic that must be replaced incrementally.
+- [ ] SQLite schema upgrades currently exist through database version 3, but migration hardening is incomplete: the column-compatibility helper suppresses errors, and one compatibility mutation runs after the versioned open/upgrade flow. Keep schema changes inside ordered migrations, surface failures, and test fresh creation plus every supported upgrade path.
 - [ ] Foreign-key enforcement and migration behavior require explicit verification and automated tests.
 - [ ] Some screens and controllers still access the database singleton or construct concrete repositories directly. Dependency injection boundaries need further refactoring.
 - [ ] Some repository paths still swallow errors or fall back to sample values. Failure states must become observable and actionable.
@@ -183,7 +183,7 @@ The following priorities address the most important gaps between the current imp
 - [ ] Remove all hard-coded sample metrics and mock workout-history fallbacks from production data paths.
 - [ ] Ensure progress screens display accurate values and explicit empty states when no workout history exists.
 - [ ] Complete the first-install exercise-catalog flow, including offline, empty-cache, and remote-failure states.
-- [ ] Introduce explicit, versioned SQLite migrations and verify foreign-key behavior.
+- [ ] Harden the existing versioned SQLite migrations: remove swallowed migration errors and post-open schema mutation, then verify foreign-key behavior and every supported upgrade path.
 - [ ] Verify that generated programs respect equipment, limitations, schedule, duration, and recovery constraints.
 - [ ] Make persistence and synchronization failures observable; do not silently discard errors.
 - [ ] Verify Supabase RLS policies and deployment state against a staging project.
