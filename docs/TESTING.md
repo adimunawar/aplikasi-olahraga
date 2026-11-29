@@ -20,7 +20,7 @@ The coverage report is written to coverage/lcov.info.
 
 The current GitHub Actions workflow is .github/workflows/flutter-ci.yml.
 
-It pins Flutter 3.47.9 and runs:
+It pins Flutter 3.50.0 and runs:
 
 - Dependency installation with the lockfile enforced.
 - Static analysis with flutter analyze --no-pub --no-fatal-infos.
