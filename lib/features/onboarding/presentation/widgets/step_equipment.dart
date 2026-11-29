@@ -36,6 +36,10 @@ class StepEquipment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Translations.of(context).onboarding.equipment;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
+    final accentColor = isDark ? colorScheme.primary : AppColors.greenBrand;
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
