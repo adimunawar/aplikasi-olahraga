@@ -266,5 +266,44 @@ void main() {
         );
       },
     );
+
+    test('selects week-specific sessions when multi-week sessions exist', () {
+      final multiWeekSessions = [
+        ProgramSessionEntity(
+          id: 'w1_d1',
+          programId: 'program_1',
+          dayNumber: 1,
+          name: 'Week 1 Day 1',
+          focusLabel: 'Foundation',
+          targetDurationMinutes: 30,
+          createdAt: programStart,
+        ),
+        ProgramSessionEntity(
+          id: 'w2_d1',
+          programId: 'program_1',
+          dayNumber: 8,
+          name: 'Week 2 Day 1',
+          focusLabel: 'Build',
+          targetDurationMinutes: 30,
+          createdAt: programStart,
+        ),
+      ];
+
+      final week1 = ProgramWeekSchedule.build(
+        programStartDate: programStart,
+        weekNumber: 1,
+        availableDays: const ['monday'],
+        sessions: multiWeekSessions,
+      );
+      final week2 = ProgramWeekSchedule.build(
+        programStartDate: programStart,
+        weekNumber: 2,
+        availableDays: const ['monday'],
+        sessions: multiWeekSessions,
+      );
+
+      expect(week1.map((s) => s.session.id), ['w1_d1']);
+      expect(week2.map((s) => s.session.id), ['w2_d1']);
+    });
   });
 }

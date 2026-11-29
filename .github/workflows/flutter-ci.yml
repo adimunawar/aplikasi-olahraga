@@ -81,7 +81,7 @@ jobs:
         run: flutter pub get --enforce-lockfile
 
       - name: Run tests with coverage
-        run: flutter test --no-pub --coverage
+        run: flutter test --no-pub -j 4 --coverage
 
       - name: Upload test coverage report
         if: always() && hashFiles('coverage/lcov.info') != ''

@@ -105,12 +105,23 @@ class ProgramWeekSchedule {
       weekNumber: weekNumber,
     );
 
+    final hasMultiWeekSessions = sessions.any((s) => s.dayNumber > 7);
+    final weekSessions = hasMultiWeekSessions
+        ? sessions
+              .where((s) => (((s.dayNumber - 1) ~/ 7) + 1) == weekNumber)
+              .toList(growable: false)
+        : sessions;
+
+    if (weekSessions.isEmpty) {
+      return const [];
+    }
+
     final result = <ProgramWeekSession>[];
     var sessionIndex = 0;
 
     for (
       var offset = 0;
-      offset < 7 && sessionIndex < sessions.length;
+      offset < 7 && sessionIndex < weekSessions.length;
       offset++
     ) {
       final date = weekStart.add(Duration(days: offset));
@@ -120,7 +131,7 @@ class ProgramWeekSchedule {
 
       result.add(
         ProgramWeekSession(
-          session: sessions[sessionIndex],
+          session: weekSessions[sessionIndex],
           scheduledDate: date,
         ),
       );
