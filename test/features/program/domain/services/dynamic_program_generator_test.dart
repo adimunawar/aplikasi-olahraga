@@ -40,62 +40,95 @@ void main() {
   }
 
   group('DynamicProgramGenerator - Prioritas P0 (Frequency & Precision)', () {
-    test('Generates exactly 2 sessions for 2-day frequency', () {
+    test('Generates 12 weeks x 2 sessions for 2-day frequency', () {
       final profile = createTestProfile(weeklyFrequency: 2);
       final result = generator.generate(
         userProfile: profile,
         catalogExercises: catalog,
       );
 
-      expect(result.sessions.length, equals(2));
+      expect(result.sessions.length, equals(24));
       expect(result.program.weeklyFrequency, equals(2));
+      expect(result.program.durationWeeks, equals(12));
     });
 
-    test('Generates exactly 3 sessions for 3-day frequency', () {
+    test('Generates 12 weeks x 3 sessions for 3-day frequency', () {
       final profile = createTestProfile(weeklyFrequency: 3);
       final result = generator.generate(
         userProfile: profile,
         catalogExercises: catalog,
       );
 
-      expect(result.sessions.length, equals(3));
+      expect(result.sessions.length, equals(36));
       expect(result.program.weeklyFrequency, equals(3));
     });
 
-    test('Generates exactly 4 sessions for 4-day frequency', () {
+    test('Generates 12 weeks x 4 sessions for 4-day frequency', () {
       final profile = createTestProfile(weeklyFrequency: 4);
       final result = generator.generate(
         userProfile: profile,
         catalogExercises: catalog,
       );
 
-      expect(result.sessions.length, equals(4));
+      expect(result.sessions.length, equals(48));
       expect(result.program.weeklyFrequency, equals(4));
     });
 
-    test(
-      'Generates exactly 5 sessions for 5-day frequency (Fix Audit Finding #2)',
-      () {
-        final profile = createTestProfile(weeklyFrequency: 5);
-        final result = generator.generate(
-          userProfile: profile,
-          catalogExercises: catalog,
-        );
+    test('Generates 12 weeks x 5 sessions for 5-day frequency (Fix Audit Finding #2)', () {
+      final profile = createTestProfile(weeklyFrequency: 5);
+      final result = generator.generate(
+        userProfile: profile,
+        catalogExercises: catalog,
+      );
 
-        expect(result.sessions.length, equals(5));
-        expect(result.program.weeklyFrequency, equals(5));
-      },
-    );
+      expect(result.sessions.length, equals(60));
+      expect(result.program.weeklyFrequency, equals(5));
+    });
 
-    test('Generates exactly 6 sessions for 6-day frequency', () {
+    test('Generates 12 weeks x 6 sessions for 6-day frequency', () {
       final profile = createTestProfile(weeklyFrequency: 6);
       final result = generator.generate(
         userProfile: profile,
         catalogExercises: catalog,
       );
 
-      expect(result.sessions.length, equals(6));
+      expect(result.sessions.length, equals(72));
       expect(result.program.weeklyFrequency, equals(6));
+    });
+
+    test('Applies progressive week phases across the program', () {
+      final profile = createTestProfile(
+        weeklyFrequency: 4,
+        experienceLevel: 'beginner',
+      );
+      final result = generator.generate(
+        userProfile: profile,
+        catalogExercises: catalog,
+      );
+
+      final week1Day1 = result.sessions.firstWhere(
+        (s) => s.session.dayNumber == 1,
+      );
+      final week5Day1 = result.sessions.firstWhere(
+        (s) => s.session.dayNumber == (4 * 7) + 1,
+      );
+      final week9Day1 = result.sessions.firstWhere(
+        (s) => s.session.dayNumber == (8 * 7) + 1,
+      );
+      final week12Day1 = result.sessions.firstWhere(
+        (s) => s.session.dayNumber == (11 * 7) + 1,
+      );
+
+      expect(week1Day1.session.focusLabel, contains('Foundation'));
+      expect(week5Day1.session.focusLabel, contains('Progressive Build'));
+      expect(week9Day1.session.focusLabel, contains('Peak Intensity'));
+      expect(week12Day1.session.focusLabel, contains('Deload & Retest'));
+
+      final w1Sets = week1Day1.exercises.first.prescription.targetSets;
+      final w5Sets = week5Day1.exercises.first.prescription.targetSets;
+      final w12Sets = week12Day1.exercises.first.prescription.targetSets;
+      expect(w5Sets, greaterThan(w1Sets));
+      expect(w12Sets, lessThan(w5Sets));
     });
   });
 

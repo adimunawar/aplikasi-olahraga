@@ -443,6 +443,35 @@ class AppDatabase {
   // WORKOUT SESSION & SETS (WKO & HIS)
   // ==========================================
 
+  /// Menutup sesi in_progress yang tertunda (mis. saat user berganti program)
+  /// tanpa menghapus riwayat sesi completed.
+  Future<void> abandonActiveWorkoutSessions() async {
+    final db = await database;
+    if (db == null) {
+      for (var i = 0; i < _webSessions.length; i++) {
+        if (_webSessions[i].status == WorkoutSessionStatus.inProgress) {
+          _webSessions[i] = _webSessions[i].copyWith(
+            status: WorkoutSessionStatus.abandoned,
+            endedAt: DateTime.now(),
+          );
+        }
+      }
+      AppDataSync.instance.notifyDataChanged();
+      return;
+    }
+
+    await db.update(
+      DatabaseTables.workoutSessions,
+      {
+        'status': WorkoutSessionStatus.abandoned.toDbString(),
+        'ended_at': DateTime.now().toIso8601String(),
+      },
+      where: 'status = ?',
+      whereArgs: [WorkoutSessionStatus.inProgress.toDbString()],
+    );
+    AppDataSync.instance.notifyDataChanged();
+  }
+
   /// Mendapatkan sesi yang sedang aktif jika ada (WKO-10: Crash recovery)
   Future<WorkoutSessionEntity?> getActiveSession() async {
     final db = await database;
@@ -805,7 +834,10 @@ class AppDatabase {
 
   Future<String> getActiveProgramId() async {
     final db = await database;
-    if (db == null) return _webActiveProgramId;
+    if (db == null) {
+      if (_webActiveProgramId.isNotEmpty) return _webActiveProgramId;
+      return _webActiveProgram?.id ?? '';
+    }
 
     final maps = await db.query(
       DatabaseTables.userPrograms,
@@ -815,7 +847,20 @@ class AppDatabase {
     );
 
     if (maps.isNotEmpty) {
-      return maps.first['program_id']?.toString() ?? '';
+      final id = maps.first['program_id']?.toString() ?? '';
+      if (id.isNotEmpty) return id;
+    }
+
+    final trainingMaps = await db.query(
+      DatabaseTables.trainingPrograms,
+      columns: ['id'],
+      where: 'status = ?',
+      whereArgs: ['active'],
+      orderBy: 'updated_at DESC',
+      limit: 1,
+    );
+    if (trainingMaps.isNotEmpty) {
+      return trainingMaps.first['id']?.toString() ?? '';
     }
     return '';
   }
@@ -1131,6 +1176,7 @@ class AppDatabase {
     final db = await database;
     if (db == null) {
       _webActiveProgram = program;
+      _webActiveProgramId = program.id;
       _webProgramSessionDetails.clear();
       _webProgramSessionDetails.addAll(sessions);
       AppDataSync.instance.notifyDataChanged();
@@ -1146,6 +1192,12 @@ class AppDatabase {
       where: 'user_id = ? AND status = ?',
       whereArgs: [program.userId, 'active'],
     );
+    batch.update(
+      DatabaseTables.userPrograms,
+      {'status': 'paused'},
+      where: 'status = ?',
+      whereArgs: ['active'],
+    );
 
     // 2. Simpan program utama
     batch.insert(
@@ -1153,6 +1205,17 @@ class AppDatabase {
       program.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+    batch.insert(DatabaseTables.userPrograms, {
+      'id': 'prog_${DateTime.now().millisecondsSinceEpoch}',
+      'program_id': program.id,
+      'program_name': program.name,
+      'status': 'active',
+      'total_weeks': program.durationWeeks,
+      'days_per_week': program.weeklyFrequency,
+      'current_week': 1,
+      'current_day': 1,
+      'started_at': DateTime.now().toIso8601String(),
+    });
 
     // 3. Simpan sesi-sesi dan latihan di dalamnya
     for (final s in sessions) {
