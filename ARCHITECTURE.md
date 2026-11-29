@@ -120,16 +120,17 @@ These rules belong in domain/application/repository code, not in widget build me
 
 The current native database is home_bulking_coach.db, accessed through AppDatabase and SQL definitions in DatabaseTables.
 
-**Current implementation gap:** the database is opened at version 1 and compatibility columns are added through ad-hoc ALTER TABLE calls. This is not the target migration strategy.
+**Current implementation:** the database schema version is 3, with `_onUpgrade` paths for versions 2 and 3. However, `_addColumnIfNotExists` catches and logs migration errors instead of propagating them, and the `thumbnail_url` compatibility check also runs outside the versioned upgrade callback. The migration path therefore exists, but failure handling and migration verification are not yet robust enough for a production data store.
 
 Target strategy:
 
 1. Keep a single explicit schema version.
 2. Increment the version for every schema change.
-3. Implement ordered, forward-only migrations.
-4. Enable SQLite foreign-key enforcement during database configuration.
-5. Test fresh creation and every supported upgrade path.
-6. Never discard user workout data during upgrades.
+3. Keep all schema changes inside ordered, forward-only migrations; remove post-open compatibility mutations.
+4. Do not swallow migration failures. Let the upgrade fail visibly so data integrity is not silently compromised.
+5. Enable SQLite foreign-key enforcement during database configuration.
+6. Test fresh creation and every supported upgrade path.
+7. Never discard user workout data during upgrades.
 
 The existing web fallback stores data in in-memory collections. It is useful for preview/test scenarios but is not durable persistence.
 
