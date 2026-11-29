@@ -43,20 +43,27 @@ class PlansController extends StateNotifier<PlansState> {
     try {
       final active = await _programsRepo.getActiveProgram();
       final all = await _programsRepo.fetchAllProgramsFromRemote();
-      final others = all.where((p) => p.id != active.id).toList();
+      final resolvedActive = active ?? all.firstOrNull;
+      final others = resolvedActive == null
+          ? all
+          : all.where((p) => p.id != resolvedActive.id).toList();
 
-      final completedDays = await _database.getCompletedDayNumbers(active.id);
+      final completedDays = resolvedActive == null
+          ? const <int>{}
+          : await _database.getCompletedDayNumbers(resolvedActive.id);
 
-      final totalWorkouts = active.totalWeeks * active.daysPerWeek;
+      final totalWorkouts = resolvedActive == null
+          ? 0
+          : resolvedActive.totalWeeks * resolvedActive.daysPerWeek;
       final progress = totalWorkouts > 0
           ? (completedDays.length / totalWorkouts).clamp(0.0, 1.0)
-          : 0.37;
+          : 0.0;
 
       state = state.copyWith(
-        activeProgram: active,
+        activeProgram: resolvedActive,
         otherPrograms: others,
         completedDayNumbers: completedDays,
-        currentWeek: 3,
+        currentWeek: 1,
         selectedWeekNumber: state.selectedWeekNumber,
         progressPercent: progress,
         isLoading: false,

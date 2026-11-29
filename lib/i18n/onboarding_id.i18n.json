@@ -3,7 +3,9 @@
     "progress": "$current dari $total",
     "getStarted": "Mulai Sekarang ➔",
     "continueCta": "Lanjut",
-    "createMyPlan": "Buat Program Saya"
+    "createMyPlan": "Buat Program Saya",
+    "alreadyHaveAccount": "Sudah punya akun?",
+    "signIn": "Masuk"
   },
   "welcome": {
     "brand": "Workout\nCoach",
@@ -81,10 +83,14 @@
   "schedule": {
     "title": "Seberapa sering kamu bisa latihan?",
     "subtitle": "Pilih jadwal latihan mingguan yang cocok dengan gaya hidup kamu.",
+    "frequencyTitle": "Frekuensi latihan",
+    "frequencySubtitle": "Berapa hari dalam seminggu kamu bisa latihan?",
     "daysPerWeek": {
       "other": "$n hari / minggu"
     },
-    "sessionDuration": "Durasi sesi",
+    "sessionDuration": "Durasi tiap sesi",
+    "durationSubtitle": "Berapa lama waktu latihan setiap sesi?",
+    "weeklyEstimate": "Estimasi waktu mingguan",
     "minutes": "$n menit"
   },
   "equipment": {
@@ -134,7 +140,7 @@
       "Dirancang untuk latihan di rumah",
       "Disesuaikan dengan jadwal dan alat kamu"
     ],
-    "viewMyPlan": "Lihat Program Saya",
+    "viewMyPlan": "Mulai Program Saya",
     "program": {
       "bulking": {
         "title": "Program Bulking",

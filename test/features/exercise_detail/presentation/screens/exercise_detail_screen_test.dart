@@ -5,7 +5,7 @@ import 'package:workout_app/core/theme/app_theme.dart';
 import 'package:workout_app/features/exercise_detail/presentation/screens/exercise_detail_screen.dart';
 import 'package:workout_app/features/exercise_detail/presentation/widgets/exercise_detail_widgets.dart';
 
-import '../../../onboarding/mock_exercise_factory.dart';
+import '../../../program/domain/services/mock_exercise_factory.dart';
 
 void main() {
   final testExercise = createMockExercise(
