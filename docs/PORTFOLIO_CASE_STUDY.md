@@ -93,7 +93,7 @@ The following statements are intentionally conservative:
 - Android is the primary development and CI/distribution target.
 - iOS, Web, and desktop production readiness has not been established.
 - Some progress and analytics paths still need sample/fallback data removed and calculations validated against real persisted records.
-- Database migration hardening remains in progress.
+- SQLite schema upgrades exist through version 3, but migration hardening remains: a compatibility helper suppresses errors and one schema check runs outside the versioned upgrade flow.
 - Some architecture boundaries are not yet consistently enforced in legacy areas.
 - Exercise-media attribution and usage rights must be reviewed before public product distribution.
 
