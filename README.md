@@ -164,7 +164,7 @@ The current CI workflow runs analysis and tests. Coverage is uploaded as an arti
 The project is intentionally transparent about unfinished work:
 
 - Some progress and analytics paths still contain sample/fallback values that must be removed before presenting those metrics as real user activity.
-- The SQLite schema needs a formal, versioned migration sequence; legacy compatibility updates remain.
+- SQLite upgrades exist through schema version 3, but migration handling still needs hardening: a compatibility helper suppresses errors and one schema check runs outside the versioned upgrade flow.
 - Some screens still access concrete repositories or the database singleton directly.
 - First-install exercise-catalog behavior needs a fully tested recovery path when the local cache is empty and the network is unavailable.
 - Cloud Sync has account and consent guards, but a complete authentication journey and durable retry/outbox mechanism are not yet verified.
