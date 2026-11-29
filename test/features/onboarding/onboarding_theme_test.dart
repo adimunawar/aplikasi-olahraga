@@ -30,7 +30,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Coach'), findsOneWidget);
+        expect(find.text(t.onboarding.welcome.subtitle), findsOneWidget);
         expect(find.text(t.onboarding.nav.getStarted), findsOneWidget);
       }
     });
