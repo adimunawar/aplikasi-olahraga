@@ -5,7 +5,7 @@ import 'onboarding_step_header.dart';
 import 'onboarding_stepper_card.dart';
 import 'step_weight/step_weight_widgets.dart';
 
-/// Step 4 of 8: Current weight & target weight with dynamic CustomPainter scale.
+/// Step 4 of 8: Current weight & target weight.
 class StepWeight extends StatelessWidget {
   final double currentWeightKg;
   final double targetWeightKg;
@@ -58,69 +58,37 @@ class StepWeight extends StatelessWidget {
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           OnboardingStepHeader(title: t.currentWeight, subtitle: t.subtitle),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: MediaQuery.of(context).size.height * 0.5,
-            width: double.infinity,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: 210,
-                  child: CharacterScaleStage(
-                    weightKg: currentWeightKg,
-                    unit: t.unit,
-                    gender: gender,
-                  ),
-                ),
-                Positioned(
-                  right: 0,
-                  top: 20,
-                  width: 218,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      OnboardingStepperCard(
-                        label: t.currentWeight,
-                        unit: t.unit,
-                        value: currentWeightKg,
-                        step: 0.5,
-                        minValue: _minWeightKg,
-                        maxValue: _maxWeightKg,
-                        icon: Icons.monitor_weight_outlined,
-                        highlightBorder: true,
-                        onChanged: (val) => onCurrentWeightChanged(
-                          double.parse(val.toStringAsFixed(1)),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      OnboardingStepperCard(
-                        label: t.targetWeight,
-                        unit: t.unit,
-                        value: targetWeightKg,
-                        step: 0.5,
-                        minValue: _minWeightKg,
-                        maxValue: _maxWeightKg,
-                        icon: Icons.monitor_weight_outlined,
-                        onChanged: (val) => onTargetWeightChanged(
-                          double.parse(val.toStringAsFixed(1)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          const SizedBox(height: 24),
+          OnboardingStepperCard(
+            label: t.currentWeight,
+            unit: t.unit,
+            value: currentWeightKg,
+            step: 0.5,
+            minValue: _minWeightKg,
+            maxValue: _maxWeightKg,
+            icon: Icons.monitor_weight_outlined,
+            highlightBorder: true,
+            onChanged: (val) =>
+                onCurrentWeightChanged(double.parse(val.toStringAsFixed(1))),
           ),
           const SizedBox(height: 16),
+          OnboardingStepperCard(
+            label: t.targetWeight,
+            unit: t.unit,
+            value: targetWeightKg,
+            step: 0.5,
+            minValue: _minWeightKg,
+            maxValue: _maxWeightKg,
+            icon: Icons.track_changes_rounded,
+            onChanged: (val) =>
+                onTargetWeightChanged(double.parse(val.toStringAsFixed(1))),
+          ),
+          const SizedBox(height: 20),
           InsightBannerCard(
             title: insightTitle,
             hint: insightHint,

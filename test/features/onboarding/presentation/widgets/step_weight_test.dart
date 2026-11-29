@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/features/onboarding/presentation/widgets/step_weight.dart';
 import 'package:workout_app/i18n/strings.g.dart';
 
@@ -7,7 +7,6 @@ void main() {
   Widget buildSubject({
     double currentWeightKg = 65,
     double targetWeightKg = 62,
-    String gender = 'male',
     String goal = 'fat_loss',
     ValueChanged<double>? onCurrentWeightChanged,
     ValueChanged<double>? onTargetWeightChanged,
@@ -20,7 +19,6 @@ void main() {
           body: StepWeight(
             currentWeightKg: currentWeightKg,
             targetWeightKg: targetWeightKg,
-            gender: gender,
             goal: goal,
             onCurrentWeightChanged: onCurrentWeightChanged ?? (_) {},
             onTargetWeightChanged: onTargetWeightChanged ?? (_) {},
@@ -30,7 +28,7 @@ void main() {
     );
   }
 
-  testWidgets('renders scale painter, character, and weight steppers', (
+  testWidgets('renders weight steppers and handles increment taps', (
     tester,
   ) async {
     double? updatedCurrentWeight;
@@ -43,9 +41,6 @@ void main() {
       ),
     );
 
-    expect(find.byType(Image), findsOneWidget);
-    expect(find.byType(CustomPaint), findsWidgets);
-
     final addButtons = find.byIcon(Icons.add_rounded);
     expect(addButtons, findsNWidgets(2));
 
@@ -56,18 +51,6 @@ void main() {
     await tester.tap(addButtons.last);
     await tester.pump();
     expect(updatedTargetWeight, 62.5);
-  });
-
-  testWidgets('uses women_full_body asset when gender is female', (
-    tester,
-  ) async {
-    await tester.pumpWidget(buildSubject(gender: 'female'));
-
-    final image = tester.widget<Image>(find.byType(Image));
-    expect(
-      (image.image as AssetImage).assetName,
-      'assets/images/women_full_body.webp',
-    );
   });
 
   testWidgets('shows warning icon when goal mismatches target weight', (
@@ -84,6 +67,5 @@ void main() {
     await tester.pumpWidget(buildSubject(brightness: Brightness.light));
 
     expect(find.byType(StepWeight), findsOneWidget);
-    expect(find.byType(Image), findsOneWidget);
   });
 }
