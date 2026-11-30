@@ -107,7 +107,7 @@ class HelpAboutScreen extends StatelessWidget {
                 onTap: () => _showInfoDialog(
                   context,
                   'Help Center',
-                  'Selamat datang di Pusat Bantuan Home Bulking Coach!\n\n1. Mulai latihan dari tab Home atau Plans.\n2. Catat asupan makanan di menu Nutrisi.\n3. Pantau kenaikan massa otot & berat badan mingguan di tab Progress.',
+                  'Selamat datang di Pusat Bantuan Home Workout Coach!\n\n1. Mulai latihan dari tab Home atau Plans.\n2. Catat asupan makanan di menu Nutrisi.\n3. Pantau kenaikan massa otot & berat badan mingguan di tab Progress.',
                 ),
               ),
               const SizedBox(height: 12),
@@ -150,8 +150,8 @@ class HelpAboutScreen extends StatelessWidget {
                 trailingText: 'v1.0.0',
                 onTap: () => _showInfoDialog(
                   context,
-                  'About Home Bulking Coach',
-                  'Home Bulking Coach v1.0.0 (Release)\n\nAplikasi latihan beban tubuh di rumah terstruktur 30 hari untuk hipertrofi & kekuatan otot.\n\n© 2026 Home Bulking Coach. Hak cipta dilindungi undang-undang.',
+                  'About Home Workout Coach',
+                  'Home Workout Coach v1.0.0 (Release)\n\nAplikasi latihan beban tubuh di rumah terstruktur 30 hari untuk hipertrofi & kekuatan otot.\n\n© 2026 Home Workout Coach. Hak cipta dilindungi undang-undang.',
                 ),
               ),
             ],

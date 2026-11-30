@@ -86,7 +86,7 @@ class _Translations$core$en extends Translations$core$id {
 
   // Translations
   @override
-  String get appName => 'Home Bulking Coach';
+  String get appName => 'Home Workout Coach';
   @override
   late final _Translations$core$actions$en actions =
       _Translations$core$actions$en._(_root);
@@ -2414,7 +2414,7 @@ class _Translations$workouts$workoutDetail$stages$cooldown$en
 extension on TranslationsEn {
   dynamic _flatMapFunction(String path) {
     return switch (path) {
-      'core.appName' => 'Home Bulking Coach',
+      'core.appName' => 'Home Workout Coach',
       'core.actions.save' => 'Save',
       'core.actions.cancel' => 'Cancel',
       'core.actions.back' => 'Back',

@@ -22,7 +22,8 @@ class DatabaseTables {
       id TEXT PRIMARY KEY,
       email TEXT,
       created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY (id) REFERENCES $users (id) ON DELETE CASCADE
     );
   ''';
 
