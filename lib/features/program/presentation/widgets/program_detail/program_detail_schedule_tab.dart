@@ -86,7 +86,7 @@ class ProgramDetailScheduleTab extends StatelessWidget {
             isActiveToday: false,
             isMissed: false,
             isRestDay: day.isRest,
-            onTap: () => onDayTap(day),
+            onTap: day.isRest ? null : () => onDayTap(day),
           ),
           const SizedBox(height: 10),
         ],

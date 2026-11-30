@@ -129,8 +129,9 @@ void main() {
     expect(find.byIcon(Icons.self_improvement_rounded), findsOneWidget);
   });
 
-  testWidgets('tapping a rest day still reports the day so the screen can '
-      'show its rest snackbar', (tester) async {
+  testWidgets('rest day is not tappable; its badge is the affordance', (
+    tester,
+  ) async {
     ProgramDay? tapped;
 
     await pumpTab(
@@ -139,10 +140,11 @@ void main() {
       onDayTap: (day) => tapped = day,
     );
 
-    await tester.tap(find.text('Day 2 • Active Recovery'));
+    await tester.tap(find.text('Day 2 \u2022 Active Recovery'));
     await tester.pumpAndSettle();
 
-    expect(tapped?.isRest, isTrue);
+    expect(tapped, isNull);
+    expect(find.byIcon(Icons.self_improvement_rounded), findsOneWidget);
   });
 
   testWidgets('tapping a workout session reports the workout day', (
