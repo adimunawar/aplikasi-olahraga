@@ -18,6 +18,7 @@
   "weeklySchedule": {
     "title": "Weekly Schedule",
     "workoutCount": "$completed/$total workouts",
+    "trainingDayCount": "$completed/$total training days",
     "current": "Current",
     "weekShort": "W$n",
     "weekNumber": "Week $n",
@@ -55,7 +56,8 @@
       "inProgress": "In progress",
       "readyToStart": "Today • Ready to start",
       "missed": "Missed",
-      "scheduled": "Scheduled"
+      "scheduled": "Scheduled",
+      "rest": "Rest day"
     }
   },
   "workoutDetail": {

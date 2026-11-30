@@ -9,6 +9,7 @@ import 'package:workout_app/features/program/domain/models/workout_program.dart'
 import 'package:workout_app/features/program/domain/repositories/programs_repository.dart';
 import 'package:workout_app/features/program/presentation/controllers/program_detail_controller.dart';
 import 'package:workout_app/features/program/presentation/screens/program_detail_screen.dart';
+import 'package:workout_app/i18n/strings.g.dart';
 
 class _FakeProgramsRepository implements ProgramsRepository {
   WorkoutProgram? program;
@@ -79,6 +80,10 @@ WorkoutProgram _sampleProgram() {
 }
 
 void main() {
+  setUpAll(() {
+    LocaleSettings.setLocaleSync(AppLocale.en);
+  });
+
   Widget buildSubject({
     required String programId,
     required ProgramsRepository repository,
@@ -98,13 +103,15 @@ void main() {
           ),
         ),
       ],
-      child: MaterialApp(
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: brightness == Brightness.dark
-            ? ThemeMode.dark
-            : ThemeMode.light,
-        home: ProgramDetailScreen(programId: programId),
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: brightness == Brightness.dark
+              ? ThemeMode.dark
+              : ThemeMode.light,
+          home: ProgramDetailScreen(programId: programId),
+        ),
       ),
     );
   }
@@ -135,8 +142,9 @@ void main() {
     await tester.tap(find.text('Schedule (${program.totalWeeks} Wks)'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Week 1 •'), findsOneWidget);
-    expect(find.textContaining('Sessions'), findsOneWidget);
+    expect(find.text('Weekly Schedule'), findsOneWidget);
+    expect(find.text('0/1 training days'), findsOneWidget);
+    expect(find.text('Day 1 • Upper Push'), findsOneWidget);
   });
 
   testWidgets('hides bottom bar when program is already active', (

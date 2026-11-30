@@ -67,6 +67,7 @@ class ProgramDetailController extends StateNotifier<ProgramDetailState> {
 
       state = state.copyWith(
         program: program,
+        resetSelectedWeek: true,
         isLoading: false,
         isCurrentActive: activeProgramId == program.id,
         hasPendingWorkoutSession: hasPendingSession,

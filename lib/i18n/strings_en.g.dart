@@ -1277,6 +1277,9 @@ class _Translations$workouts$weeklySchedule$en
   String workoutCount({required Object completed, required Object total}) =>
       '${completed}/${total} workouts';
   @override
+  String trainingDayCount({required Object completed, required Object total}) =>
+      '${completed}/${total} training days';
+  @override
   String get current => 'Current';
   @override
   String weekShort({required Object n}) => 'W${n}';
@@ -2221,6 +2224,8 @@ class _Translations$workouts$session$status$en
   String get missed => 'Missed';
   @override
   String get scheduled => 'Scheduled';
+  @override
+  String get rest => 'Rest day';
 }
 
 // Path: workouts.workoutDetail.stages
@@ -2983,6 +2988,10 @@ extension on TranslationsEn {
         required Object completed,
         required Object total,
       }) => '${completed}/${total} workouts',
+      'workouts.weeklySchedule.trainingDayCount' => ({
+        required Object completed,
+        required Object total,
+      }) => '${completed}/${total} training days',
       'workouts.weeklySchedule.current' => 'Current',
       'workouts.weeklySchedule.weekShort' => ({required Object n}) => 'W${n}',
       'workouts.weeklySchedule.weekNumber' => ({
@@ -3022,6 +3031,7 @@ extension on TranslationsEn {
       'workouts.session.status.readyToStart' => 'Today • Ready to start',
       'workouts.session.status.missed' => 'Missed',
       'workouts.session.status.scheduled' => 'Scheduled',
+      'workouts.session.status.rest' => 'Rest day',
       'workouts.workoutDetail.readOnlyTitle' => 'Preview mode',
       'workouts.workoutDetail.readOnlyNotice' => 'You can review this workout plan. The start button unlocks on its scheduled day.',
       'workouts.workoutDetail.resume' => 'Resume Workout',

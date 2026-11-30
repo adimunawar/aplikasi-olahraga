@@ -1379,6 +1379,10 @@ class Translations$workouts$weeklySchedule$id {
   String workoutCount({required Object completed, required Object total}) =>
       '${completed}/${total} latihan';
 
+  /// id: '$completed/$total hari latihan'
+  String trainingDayCount({required Object completed, required Object total}) =>
+      '${completed}/${total} hari latihan';
+
   /// id: 'Saat Ini'
   String get current => 'Saat Ini';
 
@@ -2333,6 +2337,9 @@ class Translations$workouts$session$status$id {
 
   /// id: 'Terjadwal'
   String get scheduled => 'Terjadwal';
+
+  /// id: 'Hari istirahat'
+  String get rest => 'Hari istirahat';
 }
 
 // Path: workouts.workoutDetail.stages
@@ -3080,6 +3087,10 @@ extension on Translations {
         required Object completed,
         required Object total,
       }) => '${completed}/${total} latihan',
+      'workouts.weeklySchedule.trainingDayCount' => ({
+        required Object completed,
+        required Object total,
+      }) => '${completed}/${total} hari latihan',
       'workouts.weeklySchedule.current' => 'Saat Ini',
       'workouts.weeklySchedule.weekShort' => ({required Object n}) => 'W${n}',
       'workouts.weeklySchedule.weekNumber' => ({
@@ -3120,6 +3131,7 @@ extension on Translations {
       'workouts.session.status.readyToStart' => 'Hari Ini • Siap dimulai',
       'workouts.session.status.missed' => 'Terlewat',
       'workouts.session.status.scheduled' => 'Terjadwal',
+      'workouts.session.status.rest' => 'Hari istirahat',
       'workouts.workoutDetail.readOnlyTitle' => 'Mode pratinjau',
       'workouts.workoutDetail.readOnlyNotice' => 'Rencana latihan ini hanya bisa dilihat. Tombol mulai aktif pada hari yang dijadwalkan.',
       'workouts.workoutDetail.resume' => 'Lanjutkan Latihan',

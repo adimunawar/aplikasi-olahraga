@@ -96,6 +96,30 @@ void main() {
       expect(controller.state.errorMessage, isNull);
     });
 
+    test('resets selectedWeek to 1 when the program is reloaded', () async {
+      final sample = _sampleProgram();
+
+      final controller = ProgramDetailController(
+        programId: sample.id,
+        database: AppDatabase.instance,
+        repository: _FakeProgramsRepository(program: sample),
+        loadActiveProgramIdOverride: () async => null,
+        hasPendingSessionOverride: () async => false,
+      );
+
+      await Future<void>.delayed(Duration.zero);
+      controller.selectWeek(2);
+      expect(controller.state.selectedWeek, 2);
+
+      await controller.loadProgram();
+
+      expect(controller.state.selectedWeek, 1);
+      expect(
+        controller.state.selectedWeek,
+        lessThanOrEqualTo(controller.state.program!.totalWeeks),
+      );
+    });
+
     test('sets errorMessage when repository returns null', () async {
       final controller = ProgramDetailController(
         programId: 'missing_id',
