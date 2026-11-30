@@ -57,14 +57,12 @@ class ProgramDetailHero extends StatelessWidget {
             top: topPadding + 10,
             left: 16,
             right: 16,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _CircleOverlayButton(
-                  icon: Icons.arrow_back_rounded,
-                  onTap: onBack,
-                ),
-              ],
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _CircleOverlayButton(
+                icon: Icons.arrow_back_rounded,
+                onTap: onBack,
+              ),
             ),
           ),
           Positioned(
