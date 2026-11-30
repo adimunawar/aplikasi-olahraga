@@ -7,10 +7,7 @@ class GeneratedProgramResult {
   final TrainingProgramEntity program;
   final List<ProgramSessionDetail> sessions;
 
-  const GeneratedProgramResult({
-    required this.program,
-    required this.sessions,
-  });
+  const GeneratedProgramResult({required this.program, required this.sessions});
 }
 
 /// DynamicProgramGenerator:
@@ -20,7 +17,81 @@ class GeneratedProgramResult {
 class DynamicProgramGenerator {
   const DynamicProgramGenerator();
 
-  /// Men-generate program latihan dinamis lengkap
+  static const List<String> _pushProgressionLadder = [
+    'wall_push_up',
+    'incline_push_up',
+    'knee_push_up',
+    'push_up',
+    'diamond_push_up',
+    'archer_push_up',
+  ];
+
+  /// Nama fase periodisasi per minggu agar selaras dengan struktur minggu katalog Supabase.
+  static String weekPhaseTitle(int weekNumber, int totalWeeks) {
+    return _resolveWeekPhase(weekNumber, totalWeeks).label;
+  }
+
+  static _WeekPhase _resolveWeekPhase(int weekNumber, int totalWeeks) {
+    final safeTotal = totalWeeks < 1 ? 1 : totalWeeks;
+    final week = weekNumber.clamp(1, safeTotal);
+
+    if (week == safeTotal) {
+      return const _WeekPhase(
+        label: 'Deload & Retest',
+        setsDelta: -1,
+        repsDelta: 0,
+        targetRir: 3,
+        restSeconds: 75,
+        progressionStep: 0,
+      );
+    }
+
+    if (safeTotal >= 6 && week % 4 == 0) {
+      return const _WeekPhase(
+        label: 'Deload',
+        setsDelta: -1,
+        repsDelta: 0,
+        targetRir: 3,
+        restSeconds: 75,
+        progressionStep: 0,
+      );
+    }
+
+    final foundationEnd = (safeTotal / 3).ceil();
+    if (week <= foundationEnd) {
+      return const _WeekPhase(
+        label: 'Foundation',
+        setsDelta: 0,
+        repsDelta: 0,
+        targetRir: 3,
+        restSeconds: 60,
+        progressionStep: 0,
+      );
+    }
+
+    final buildEnd = ((safeTotal * 2) / 3).ceil();
+    if (week <= buildEnd) {
+      return const _WeekPhase(
+        label: 'Progressive Build',
+        setsDelta: 1,
+        repsDelta: 2,
+        targetRir: 2,
+        restSeconds: 60,
+        progressionStep: 1,
+      );
+    }
+
+    return const _WeekPhase(
+      label: 'Peak Intensity',
+      setsDelta: 1,
+      repsDelta: 3,
+      targetRir: 1,
+      restSeconds: 50,
+      progressionStep: 2,
+    );
+  }
+
+  /// Men-generate program latihan dinamis lengkap multi-minggu (mengikuti struktur minggu katalog).
   GeneratedProgramResult generate({
     required UserProfileEntity userProfile,
     required List<Exercise> catalogExercises,
@@ -28,18 +99,25 @@ class DynamicProgramGenerator {
     DateTime? startDate,
   }) {
     if (catalogExercises.isEmpty) {
-      throw StateError('Cannot generate a workout plan because the exercise catalog is empty.');
+      throw StateError(
+        'Cannot generate a workout plan because the exercise catalog is empty.',
+      );
     }
 
     final now = startDate ?? DateTime.now();
     final programId = 'prog_${userProfile.id}_${now.millisecondsSinceEpoch}';
+    final totalWeeks = userProfile.targetTimeframeWeeks > 0
+        ? userProfile.targetTimeframeWeeks
+        : 8;
 
     // 1. Tentukan latihan dorong awal (Primary Horizontal Push) sesuai hasil Onboarding
-    final primaryPushId = startingPushExerciseId ?? _resolveStartingPush(userProfile);
+    final primaryPushId =
+        startingPushExerciseId ?? _resolveStartingPush(userProfile);
 
     // 2. Tentukan nama program berdasarkan Goal pengguna
     String programName;
-    if (userProfile.goal.contains('fat_loss') || userProfile.goal.contains('cut')) {
+    if (userProfile.goal.contains('fat_loss') ||
+        userProfile.goal.contains('cut')) {
       programName = 'Fat Loss & Conditioning';
     } else if (userProfile.goal.contains('maintain')) {
       programName = 'Maintain & Stay Fit';
@@ -53,247 +131,227 @@ class DynamicProgramGenerator {
       name: programName,
       status: 'active',
       startDate: now,
+      endDate: now.add(Duration(days: totalWeeks * 7)),
       weeklyFrequency: userProfile.weeklyFrequency,
       targetDurationMinutes: userProfile.preferredDurationMin,
       createdAt: now,
       updatedAt: now,
     );
 
-    // 3. Tentukan jumlah sesi berdasarkan weeklyFrequency secara presisi (2, 3, 4, 5, 6 hari)
+    // 3. Bangun sesi terperiodisasi untuk setiap minggu (Week 1..totalWeeks)
     final List<ProgramSessionDetail> sessions = [];
     final freq = userProfile.weeklyFrequency;
+    final availableIds = catalogExercises.map((e) => e.id).toSet();
 
-    if (freq <= 2) {
-      // Program 2 Hari / Minggu
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 1,
-        sessionName: 'Full Body A',
-        focusLabel: 'Push, Squat & Core',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get2DaySession1Blueprint(primaryPushId, userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
+    for (var week = 1; week <= totalWeeks; week++) {
+      final phase = _resolveWeekPhase(week, totalWeeks);
+      final weekPushId = _resolvePushVariationForPhase(
+        basePushId: primaryPushId,
+        progressionStep: phase.progressionStep,
+        availableExerciseIds: availableIds,
+        user: userProfile,
+      );
+      final templates = _buildWeeklyTemplates(
+        frequency: freq,
+        primaryPushId: weekPushId,
+        userProfile: userProfile,
+      );
 
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 2,
-        sessionName: 'Full Body B',
-        focusLabel: 'Pull, Hinge & Lunge',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get2DaySession2Blueprint(userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-    } else if (freq == 3) {
-      // Program 3 Hari / Minggu (Full Body A / B / C)
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 1,
-        sessionName: 'Full Body A',
-        focusLabel: 'Chest, Quads & Core Stability',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionABlueprint(primaryPushId, userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 2,
-        sessionName: 'Full Body B',
-        focusLabel: 'Back, Hamstrings & Dynamics',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionBBlueprint(userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 3,
-        sessionName: 'Full Body C',
-        focusLabel: 'Legs Balance & Arms Foundation',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionCBlueprint(primaryPushId, userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-    } else if (freq == 4) {
-      // Program 4 Hari / Minggu (Upper / Lower / Upper / Full)
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 1,
-        sessionName: 'Upper Body (Push)',
-        focusLabel: 'Chest, Shoulders & Triceps',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionABlueprint(primaryPushId, userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 2,
-        sessionName: 'Lower Body',
-        focusLabel: 'Quads, Glutes & Calves',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionBBlueprint(userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 3,
-        sessionName: 'Upper Body (Pull)',
-        focusLabel: 'Back, Biceps & Posture',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionCBlueprint(primaryPushId, userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 4,
-        sessionName: 'Full Body Conditioning',
-        focusLabel: 'Full Body & Core Dynamics',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get2DaySession1Blueprint(primaryPushId, userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-    } else if (freq == 5) {
-      // Program 5 Hari / Minggu
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 1,
-        sessionName: 'Upper Body (Push)',
-        focusLabel: 'Chest, Shoulders & Triceps',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionABlueprint(primaryPushId, userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 2,
-        sessionName: 'Lower Body A',
-        focusLabel: 'Quads, Calves & Core',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionBBlueprint(userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 3,
-        sessionName: 'Upper Body (Pull)',
-        focusLabel: 'Back, Biceps & Posture',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionCBlueprint(primaryPushId, userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 4,
-        sessionName: 'Lower Body B',
-        focusLabel: 'Glutes, Hamstrings & Stability',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get2DaySession2Blueprint(userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 5,
-        sessionName: 'Full Body & Core',
-        focusLabel: 'Core, Endurance & Agility',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get2DaySession1Blueprint(primaryPushId, userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-    } else {
-      // Program 6 Hari / Minggu (PPL x 2)
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 1,
-        sessionName: 'Push A',
-        focusLabel: 'Chest & Triceps Focus',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionABlueprint(primaryPushId, userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 2,
-        sessionName: 'Pull A',
-        focusLabel: 'Upper Back & Biceps',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionCBlueprint(primaryPushId, userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 3,
-        sessionName: 'Legs A',
-        focusLabel: 'Quads & Calves Heavy',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionBBlueprint(userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 4,
-        sessionName: 'Push B',
-        focusLabel: 'Shoulders & Chest Volume',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionABlueprint(primaryPushId, userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 5,
-        sessionName: 'Pull B',
-        focusLabel: 'Lats & Core Dynamics',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get3DaySessionCBlueprint(primaryPushId, userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
-
-      sessions.add(_buildSession(
-        programId: programId,
-        dayNumber: 6,
-        sessionName: 'Legs B',
-        focusLabel: 'Hamstrings, Glutes & Mobility',
-        targetDurationMin: userProfile.preferredDurationMin,
-        exerciseBlueprints: _get2DaySession2Blueprint(userProfile),
-        catalogExercises: catalogExercises,
-        now: now,
-      ));
+      for (final tpl in templates) {
+        final dayNumber = ((week - 1) * 7) + tpl.dayInWeek;
+        sessions.add(
+          _buildSession(
+            programId: programId,
+            dayNumber: dayNumber,
+            sessionName: tpl.sessionName,
+            focusLabel: '${tpl.focusLabel} • ${phase.label}',
+            targetDurationMin: userProfile.preferredDurationMin,
+            exerciseBlueprints: tpl.blueprints,
+            catalogExercises: catalogExercises,
+            phase: phase,
+            now: now,
+          ),
+        );
+      }
     }
 
-    return GeneratedProgramResult(
-      program: program,
-      sessions: sessions,
-    );
+    return GeneratedProgramResult(program: program, sessions: sessions);
+  }
+
+  String _resolvePushVariationForPhase({
+    required String basePushId,
+    required int progressionStep,
+    required Set<String> availableExerciseIds,
+    required UserProfileEntity user,
+  }) {
+    if (progressionStep <= 0) return basePushId;
+    if (user.trainingLimitations.contains('wrist_pain') ||
+        user.trainingLimitations.contains('wrist')) {
+      return basePushId;
+    }
+
+    final baseIndex = _pushProgressionLadder.indexOf(basePushId);
+    if (baseIndex == -1) return basePushId;
+
+    for (
+      var step = (baseIndex + progressionStep).clamp(
+        baseIndex,
+        _pushProgressionLadder.length - 1,
+      );
+      step > baseIndex;
+      step--
+    ) {
+      final candidate = _pushProgressionLadder[step];
+      if (availableExerciseIds.contains(candidate)) {
+        return candidate;
+      }
+    }
+    return basePushId;
+  }
+
+  List<_SessionTemplate> _buildWeeklyTemplates({
+    required int frequency,
+    required String primaryPushId,
+    required UserProfileEntity userProfile,
+  }) {
+    if (frequency <= 2) {
+      return [
+        _SessionTemplate(
+          dayInWeek: 1,
+          sessionName: 'Full Body A',
+          focusLabel: 'Push, Squat & Core',
+          blueprints: _get2DaySession1Blueprint(primaryPushId, userProfile),
+        ),
+        _SessionTemplate(
+          dayInWeek: 2,
+          sessionName: 'Full Body B',
+          focusLabel: 'Pull, Hinge & Lunge',
+          blueprints: _get2DaySession2Blueprint(userProfile),
+        ),
+      ];
+    }
+    if (frequency == 3) {
+      return [
+        _SessionTemplate(
+          dayInWeek: 1,
+          sessionName: 'Full Body A',
+          focusLabel: 'Chest, Quads & Core Stability',
+          blueprints: _get3DaySessionABlueprint(primaryPushId, userProfile),
+        ),
+        _SessionTemplate(
+          dayInWeek: 2,
+          sessionName: 'Full Body B',
+          focusLabel: 'Back, Hamstrings & Dynamics',
+          blueprints: _get3DaySessionBBlueprint(userProfile),
+        ),
+        _SessionTemplate(
+          dayInWeek: 3,
+          sessionName: 'Full Body C',
+          focusLabel: 'Legs Balance & Arms Foundation',
+          blueprints: _get3DaySessionCBlueprint(primaryPushId, userProfile),
+        ),
+      ];
+    }
+    if (frequency == 4) {
+      return [
+        _SessionTemplate(
+          dayInWeek: 1,
+          sessionName: 'Upper Body (Push)',
+          focusLabel: 'Chest, Shoulders & Triceps',
+          blueprints: _get3DaySessionABlueprint(primaryPushId, userProfile),
+        ),
+        _SessionTemplate(
+          dayInWeek: 2,
+          sessionName: 'Lower Body',
+          focusLabel: 'Quads, Glutes & Calves',
+          blueprints: _get3DaySessionBBlueprint(userProfile),
+        ),
+        _SessionTemplate(
+          dayInWeek: 3,
+          sessionName: 'Upper Body (Pull)',
+          focusLabel: 'Back, Biceps & Posture',
+          blueprints: _get3DaySessionCBlueprint(primaryPushId, userProfile),
+        ),
+        _SessionTemplate(
+          dayInWeek: 4,
+          sessionName: 'Full Body Conditioning',
+          focusLabel: 'Full Body & Core Dynamics',
+          blueprints: _get2DaySession1Blueprint(primaryPushId, userProfile),
+        ),
+      ];
+    }
+    if (frequency == 5) {
+      return [
+        _SessionTemplate(
+          dayInWeek: 1,
+          sessionName: 'Upper Body (Push)',
+          focusLabel: 'Chest, Shoulders & Triceps',
+          blueprints: _get3DaySessionABlueprint(primaryPushId, userProfile),
+        ),
+        _SessionTemplate(
+          dayInWeek: 2,
+          sessionName: 'Lower Body A',
+          focusLabel: 'Quads, Calves & Core',
+          blueprints: _get3DaySessionBBlueprint(userProfile),
+        ),
+        _SessionTemplate(
+          dayInWeek: 3,
+          sessionName: 'Upper Body (Pull)',
+          focusLabel: 'Back, Biceps & Posture',
+          blueprints: _get3DaySessionCBlueprint(primaryPushId, userProfile),
+        ),
+        _SessionTemplate(
+          dayInWeek: 4,
+          sessionName: 'Lower Body B',
+          focusLabel: 'Glutes, Hamstrings & Stability',
+          blueprints: _get2DaySession2Blueprint(userProfile),
+        ),
+        _SessionTemplate(
+          dayInWeek: 5,
+          sessionName: 'Full Body & Core',
+          focusLabel: 'Core, Endurance & Agility',
+          blueprints: _get2DaySession1Blueprint(primaryPushId, userProfile),
+        ),
+      ];
+    }
+    return [
+      _SessionTemplate(
+        dayInWeek: 1,
+        sessionName: 'Push A',
+        focusLabel: 'Chest & Triceps Focus',
+        blueprints: _get3DaySessionABlueprint(primaryPushId, userProfile),
+      ),
+      _SessionTemplate(
+        dayInWeek: 2,
+        sessionName: 'Pull A',
+        focusLabel: 'Upper Back & Biceps',
+        blueprints: _get3DaySessionCBlueprint(primaryPushId, userProfile),
+      ),
+      _SessionTemplate(
+        dayInWeek: 3,
+        sessionName: 'Legs A',
+        focusLabel: 'Quads & Calves Heavy',
+        blueprints: _get3DaySessionBBlueprint(userProfile),
+      ),
+      _SessionTemplate(
+        dayInWeek: 4,
+        sessionName: 'Push B',
+        focusLabel: 'Shoulders & Chest Volume',
+        blueprints: _get3DaySessionABlueprint(primaryPushId, userProfile),
+      ),
+      _SessionTemplate(
+        dayInWeek: 5,
+        sessionName: 'Pull B',
+        focusLabel: 'Lats & Core Dynamics',
+        blueprints: _get3DaySessionCBlueprint(primaryPushId, userProfile),
+      ),
+      _SessionTemplate(
+        dayInWeek: 6,
+        sessionName: 'Legs B',
+        focusLabel: 'Hamstrings, Glutes & Mobility',
+        blueprints: _get2DaySession2Blueprint(userProfile),
+      ),
+    ];
   }
 
   // ===========================================================================
@@ -317,86 +375,209 @@ class DynamicProgramGenerator {
     }
   }
 
-  List<_ExerciseBlueprint> _get3DaySessionABlueprint(String pushId, UserProfileEntity user) {
+  List<_ExerciseBlueprint> _get3DaySessionABlueprint(
+    String pushId,
+    UserProfileEntity user,
+  ) {
     final list = [
-      _ExerciseBlueprint(exerciseId: pushId, stage: 'main', targetSets: 3, minReps: 8, maxReps: 12),
-      _ExerciseBlueprint(exerciseId: 'squat', stage: 'main', targetSets: 3, minReps: 10, maxReps: 15),
-      _ExerciseBlueprint(exerciseId: 'plank', stage: 'main', targetSets: 3, minReps: 30, maxReps: 45, targetDurationSeconds: 45),
-    ];
-
-    // Jika durasi >= 30 menit, tambahkan latihan pendukung
-    if (user.preferredDurationMin >= 30) {
-      list.add(_ExerciseBlueprint(
-        exerciseId: 'glute_bridge',
+      _ExerciseBlueprint(
+        exerciseId: pushId,
         stage: 'main',
         targetSets: 3,
-        minReps: 12,
+        minReps: 8,
+        maxReps: 12,
+      ),
+      _ExerciseBlueprint(
+        exerciseId: 'squat',
+        stage: 'main',
+        targetSets: 3,
+        minReps: 10,
         maxReps: 15,
-      ));
-    }
-    return list;
-  }
-
-  List<_ExerciseBlueprint> _get3DaySessionBBlueprint(UserProfileEntity user) {
-    final list = [
-      _ExerciseBlueprint(exerciseId: 'doorframe_row', stage: 'main', targetSets: 3, minReps: 8, maxReps: 12),
-      _ExerciseBlueprint(exerciseId: 'glute_bridge', stage: 'main', targetSets: 3, minReps: 10, maxReps: 15),
-      _ExerciseBlueprint(exerciseId: 'mountain_climber', stage: 'main', targetSets: 3, minReps: 15, maxReps: 20),
-    ];
-
-    if (user.preferredDurationMin >= 30) {
-      list.add(_ExerciseBlueprint(
-        exerciseId: 'calf_raise',
-        stage: 'main',
-        targetSets: 3,
-        minReps: 15,
-        maxReps: 20,
-      ));
-    }
-    return list;
-  }
-
-  List<_ExerciseBlueprint> _get3DaySessionCBlueprint(String pushId, UserProfileEntity user) {
-    // Untuk hari C, berikan variasi kaki unilateral (Split Squat) + push sekunder
-    final list = [
-      _ExerciseBlueprint(exerciseId: 'split_squat', stage: 'main', targetSets: 3, minReps: 8, maxReps: 10),
-      _ExerciseBlueprint(exerciseId: pushId == 'push_up' ? 'incline_push_up' : pushId, stage: 'main', targetSets: 3, minReps: 8, maxReps: 12),
-      _ExerciseBlueprint(exerciseId: 'calf_raise', stage: 'main', targetSets: 3, minReps: 15, maxReps: 20),
-    ];
-
-    if (user.preferredDurationMin >= 30) {
-      list.add(_ExerciseBlueprint(
+      ),
+      _ExerciseBlueprint(
         exerciseId: 'plank',
         stage: 'main',
         targetSets: 3,
         minReps: 30,
         maxReps: 45,
         targetDurationSeconds: 45,
-      ));
+      ),
+    ];
+
+    // Jika durasi >= 30 menit, tambahkan latihan pendukung
+    if (user.preferredDurationMin >= 30) {
+      list.add(
+        _ExerciseBlueprint(
+          exerciseId: 'glute_bridge',
+          stage: 'main',
+          targetSets: 3,
+          minReps: 12,
+          maxReps: 15,
+        ),
+      );
     }
     return list;
   }
 
-  List<_ExerciseBlueprint> _get2DaySession1Blueprint(String pushId, UserProfileEntity user) {
+  List<_ExerciseBlueprint> _get3DaySessionBBlueprint(UserProfileEntity user) {
     final list = [
-      _ExerciseBlueprint(exerciseId: pushId, stage: 'main', targetSets: 3, minReps: 8, maxReps: 12),
-      _ExerciseBlueprint(exerciseId: 'squat', stage: 'main', targetSets: 3, minReps: 10, maxReps: 15),
-      _ExerciseBlueprint(exerciseId: 'plank', stage: 'main', targetSets: 3, minReps: 30, maxReps: 45, targetDurationSeconds: 45),
+      _ExerciseBlueprint(
+        exerciseId: 'doorframe_row',
+        stage: 'main',
+        targetSets: 3,
+        minReps: 8,
+        maxReps: 12,
+      ),
+      _ExerciseBlueprint(
+        exerciseId: 'glute_bridge',
+        stage: 'main',
+        targetSets: 3,
+        minReps: 10,
+        maxReps: 15,
+      ),
+      _ExerciseBlueprint(
+        exerciseId: 'mountain_climber',
+        stage: 'main',
+        targetSets: 3,
+        minReps: 15,
+        maxReps: 20,
+      ),
+    ];
+
+    if (user.preferredDurationMin >= 30) {
+      list.add(
+        _ExerciseBlueprint(
+          exerciseId: 'calf_raise',
+          stage: 'main',
+          targetSets: 3,
+          minReps: 15,
+          maxReps: 20,
+        ),
+      );
+    }
+    return list;
+  }
+
+  List<_ExerciseBlueprint> _get3DaySessionCBlueprint(
+    String pushId,
+    UserProfileEntity user,
+  ) {
+    // Untuk hari C, berikan variasi kaki unilateral (Split Squat) + push sekunder
+    final list = [
+      _ExerciseBlueprint(
+        exerciseId: 'split_squat',
+        stage: 'main',
+        targetSets: 3,
+        minReps: 8,
+        maxReps: 10,
+      ),
+      _ExerciseBlueprint(
+        exerciseId: pushId == 'push_up' ? 'incline_push_up' : pushId,
+        stage: 'main',
+        targetSets: 3,
+        minReps: 8,
+        maxReps: 12,
+      ),
+      _ExerciseBlueprint(
+        exerciseId: 'calf_raise',
+        stage: 'main',
+        targetSets: 3,
+        minReps: 15,
+        maxReps: 20,
+      ),
+    ];
+
+    if (user.preferredDurationMin >= 30) {
+      list.add(
+        _ExerciseBlueprint(
+          exerciseId: 'plank',
+          stage: 'main',
+          targetSets: 3,
+          minReps: 30,
+          maxReps: 45,
+          targetDurationSeconds: 45,
+        ),
+      );
+    }
+    return list;
+  }
+
+  List<_ExerciseBlueprint> _get2DaySession1Blueprint(
+    String pushId,
+    UserProfileEntity user,
+  ) {
+    final list = [
+      _ExerciseBlueprint(
+        exerciseId: pushId,
+        stage: 'main',
+        targetSets: 3,
+        minReps: 8,
+        maxReps: 12,
+      ),
+      _ExerciseBlueprint(
+        exerciseId: 'squat',
+        stage: 'main',
+        targetSets: 3,
+        minReps: 10,
+        maxReps: 15,
+      ),
+      _ExerciseBlueprint(
+        exerciseId: 'plank',
+        stage: 'main',
+        targetSets: 3,
+        minReps: 30,
+        maxReps: 45,
+        targetDurationSeconds: 45,
+      ),
     ];
     if (user.preferredDurationMin >= 30) {
-      list.add(_ExerciseBlueprint(exerciseId: 'calf_raise', stage: 'main', targetSets: 3, minReps: 15, maxReps: 20));
+      list.add(
+        _ExerciseBlueprint(
+          exerciseId: 'calf_raise',
+          stage: 'main',
+          targetSets: 3,
+          minReps: 15,
+          maxReps: 20,
+        ),
+      );
     }
     return list;
   }
 
   List<_ExerciseBlueprint> _get2DaySession2Blueprint(UserProfileEntity user) {
     final list = [
-      _ExerciseBlueprint(exerciseId: 'doorframe_row', stage: 'main', targetSets: 3, minReps: 8, maxReps: 12),
-      _ExerciseBlueprint(exerciseId: 'glute_bridge', stage: 'main', targetSets: 3, minReps: 10, maxReps: 15),
-      _ExerciseBlueprint(exerciseId: 'split_squat', stage: 'main', targetSets: 3, minReps: 8, maxReps: 10),
+      _ExerciseBlueprint(
+        exerciseId: 'doorframe_row',
+        stage: 'main',
+        targetSets: 3,
+        minReps: 8,
+        maxReps: 12,
+      ),
+      _ExerciseBlueprint(
+        exerciseId: 'glute_bridge',
+        stage: 'main',
+        targetSets: 3,
+        minReps: 10,
+        maxReps: 15,
+      ),
+      _ExerciseBlueprint(
+        exerciseId: 'split_squat',
+        stage: 'main',
+        targetSets: 3,
+        minReps: 8,
+        maxReps: 10,
+      ),
     ];
     if (user.preferredDurationMin >= 30) {
-      list.add(_ExerciseBlueprint(exerciseId: 'mountain_climber', stage: 'main', targetSets: 3, minReps: 15, maxReps: 20));
+      list.add(
+        _ExerciseBlueprint(
+          exerciseId: 'mountain_climber',
+          stage: 'main',
+          targetSets: 3,
+          minReps: 15,
+          maxReps: 20,
+        ),
+      );
     }
     return list;
   }
@@ -409,6 +590,7 @@ class DynamicProgramGenerator {
     required int targetDurationMin,
     required List<_ExerciseBlueprint> exerciseBlueprints,
     required List<Exercise> catalogExercises,
+    required _WeekPhase phase,
     required DateTime now,
   }) {
     final sessionId = 'sess_${programId}_day$dayNumber';
@@ -435,23 +617,35 @@ class DynamicProgramGenerator {
         ),
       );
 
+      final isMain = bp.stage == 'main';
+      final adjustedSets = isMain
+          ? (bp.targetSets + phase.setsDelta).clamp(2, 6)
+          : bp.targetSets;
+      final repOffset = bp.targetDurationSeconds != null
+          ? phase.repsDelta * 5
+          : phase.repsDelta;
+      final adjustedMinReps = (bp.minReps + repOffset).clamp(1, 120);
+      final adjustedMaxReps = (bp.maxReps + repOffset).clamp(
+        adjustedMinReps,
+        150,
+      );
+
       final prescription = ProgramExerciseEntity(
         id: 'pe_${sessionId}_$sort',
         programSessionId: sessionId,
         exerciseId: ex.id,
         sortOrder: sort,
         stage: bp.stage,
-        targetSets: bp.targetSets,
-        minReps: bp.minReps,
-        maxReps: bp.maxReps,
-        targetRir: 2,
-        restSeconds: 60,
+        targetSets: adjustedSets,
+        minReps: adjustedMinReps,
+        maxReps: adjustedMaxReps,
+        targetRir: phase.targetRir,
+        restSeconds: phase.restSeconds,
       );
 
-      exerciseItems.add(ProgramExerciseDetailItem(
-        prescription: prescription,
-        exercise: ex,
-      ));
+      exerciseItems.add(
+        ProgramExerciseDetailItem(prescription: prescription, exercise: ex),
+      );
       sort++;
     }
 
@@ -460,6 +654,38 @@ class DynamicProgramGenerator {
       exercises: exerciseItems,
     );
   }
+}
+
+class _WeekPhase {
+  final String label;
+  final int setsDelta;
+  final int repsDelta;
+  final int targetRir;
+  final int restSeconds;
+  final int progressionStep;
+
+  const _WeekPhase({
+    required this.label,
+    required this.setsDelta,
+    required this.repsDelta,
+    required this.targetRir,
+    required this.restSeconds,
+    required this.progressionStep,
+  });
+}
+
+class _SessionTemplate {
+  final int dayInWeek;
+  final String sessionName;
+  final String focusLabel;
+  final List<_ExerciseBlueprint> blueprints;
+
+  const _SessionTemplate({
+    required this.dayInWeek,
+    required this.sessionName,
+    required this.focusLabel,
+    required this.blueprints,
+  });
 }
 
 class _ExerciseBlueprint {
@@ -479,4 +705,3 @@ class _ExerciseBlueprint {
     this.targetDurationSeconds,
   });
 }
-

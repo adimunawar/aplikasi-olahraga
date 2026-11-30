@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_typography.dart';
-import '../../../../i18n/strings.g.dart';
 
-/// Step 5 of 7: How often can you work out? (Light & Dark Mode)
+import '../../../../i18n/strings.g.dart';
+import 'onboarding_step_header.dart';
+import 'step_schedule/step_schedule_widgets.dart';
+
+/// Step 6 of 8: How often can you work out? (Light & Dark Mode)
 class StepSchedule extends StatelessWidget {
   final int daysPerWeek;
   final int durationMin;
@@ -18,177 +19,78 @@ class StepSchedule extends StatelessWidget {
     required this.onDurationMinChanged,
   });
 
+  static const List<int> _frequencies = [2, 3, 4, 5, 6];
+  static const List<int> _durations = [30, 45, 60];
+
   @override
   Widget build(BuildContext context) {
     final t = Translations.of(context).onboarding.schedule;
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final colorScheme = theme.colorScheme;
-    final accentColor = isDark ? colorScheme.primary : AppColors.greenBrand;
-
-    const frequencies = [2, 3, 4, 5, 6];
-    const durations = [30, 45, 60];
+    final weeklyMinutes = daysPerWeek * durationMin;
+    final formattedWeeklyMinutes = t
+        .minutes(n: weeklyMinutes)
+        .replaceFirst('$weeklyMinutes', '±$weeklyMinutes');
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            t.title,
-            style: AppTypography.displayMedium.copyWith(
-              fontWeight: FontWeight.w900,
-              fontSize: 24,
-              color: colorScheme.onSurface,
-            ),
+          OnboardingStepHeader(title: t.title, subtitle: t.subtitle),
+          const SizedBox(height: 28),
+          ScheduleSectionHeader(
+            icon: Icons.calendar_today_rounded,
+            title: t.frequencyTitle,
+            subtitle: t.frequencySubtitle,
           ),
-          const SizedBox(height: 6),
-          Text(
-            t.subtitle,
-            style: AppTypography.bodySmall.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 20),
-          ...frequencies.map((freq) {
-            final isSelected = daysPerWeek == freq;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: InkWell(
-                onTap: () => onDaysPerWeekChanged(freq),
-                borderRadius: BorderRadius.circular(16),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? colorScheme.primaryContainer
-                        : colorScheme.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isSelected ? accentColor : colorScheme.outline,
-                      width: isSelected ? 1.8 : 1.2,
-                    ),
-                    boxShadow: isDark
-                        ? null
-                        : (isSelected
-                            ? [
-                                BoxShadow(
-                                  color: AppColors.limeAccent.withValues(
-                                    alpha: 0.2,
-                                  ),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ]
-                            : AppColors.cardShadow),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.calendar_today_rounded,
-                        size: 18,
-                        color: isSelected
-                            ? (isDark ? colorScheme.primary : AppColors.greenDark)
-                            : colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 14),
-                      Text(
-                        t.daysPerWeek(n: freq),
-                        style: AppTypography.titleSmall.copyWith(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14.5,
-                          color: isSelected
-                              ? (isDark
-                                  ? colorScheme.onPrimaryContainer
-                                  : AppColors.greenDark)
-                              : colorScheme.onSurface,
-                        ),
-                      ),
-                      const Spacer(),
-                      if (isSelected)
-                        Container(
-                          width: 22,
-                          height: 22,
-                          decoration: BoxDecoration(
-                            color: colorScheme.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.check_rounded,
-                            size: 15,
-                            color: colorScheme.onPrimary,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           Row(
             children: [
-              Icon(
-                Icons.access_time_rounded,
-                size: 16,
-                color: colorScheme.onSurface,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                t.sessionDuration,
-                style: AppTypography.labelLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: durations.map((dur) {
-              final isSelected = durationMin == dur;
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: InkWell(
-                    onTap: () => onDurationMinChanged(dur),
-                    borderRadius: BorderRadius.circular(14),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? colorScheme.primary
-                            : colorScheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: isSelected ? accentColor : Colors.transparent,
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Text(
-                        t.minutes(n: dur),
-                        style: AppTypography.labelLarge.copyWith(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13.5,
-                          color: isSelected
-                              ? colorScheme.onPrimary
-                              : colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
+              for (var i = 0; i < _frequencies.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: ScheduleFrequencyChip(
+                    topLabel: t
+                        .daysPerWeek(n: _frequencies[i])
+                        .split(' / ')
+                        .first,
+                    bottomLabel:
+                        '/${t.daysPerWeek(n: _frequencies[i]).split(' / ').last}',
+                    isSelected: daysPerWeek == _frequencies[i],
+                    onTap: () => onDaysPerWeekChanged(_frequencies[i]),
                   ),
                 ),
-              );
-            }).toList(),
+              ],
+            ],
           ),
+          const SizedBox(height: 28),
+          ScheduleSectionHeader(
+            icon: Icons.timer_outlined,
+            title: t.sessionDuration,
+            subtitle: t.durationSubtitle,
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              for (var i = 0; i < _durations.length; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(
+                  child: ScheduleDurationChip(
+                    label: t.minutes(n: _durations[i]),
+                    isSelected: durationMin == _durations[i],
+                    onTap: () => onDurationMinChanged(_durations[i]),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 28),
+          ScheduleSummaryBanner(
+            title: t.weeklyEstimate,
+            highlightValue: formattedWeeklyMinutes,
+            detailText: '($daysPerWeek × ${t.minutes(n: durationMin)})',
+          ),
+          const SizedBox(height: 16),
         ],
       ),
     );

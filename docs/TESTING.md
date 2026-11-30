@@ -92,7 +92,33 @@ Use integration/device tests for flows whose correctness depends on platform beh
 
 Integration tests requiring external services must use a staging/test project and test identities. Never point destructive tests at production user data.
 
-## 4. High-risk regression suites
+## 4. Test directory structure (1:1 mirror with `lib/`)
+
+All unit and widget tests under `test/` MUST mirror the exact feature and layer path of the code under `lib/`:
+
+```text
+test/
+├── core/
+│   └── <subpath>/<file>_test.dart          # Mirrors lib/core/<subpath>/<file>.dart
+└── features/
+    └── <feature>/
+        ├── data/                           # Mirrors lib/features/<feature>/data/
+        ├── domain/                         # Mirrors lib/features/<feature>/domain/
+        │   ├── models/
+        │   └── services/
+        └── presentation/                   # Mirrors lib/features/<feature>/presentation/
+            ├── controllers/
+            ├── screens/
+            └── widgets/
+
+integration_test/
+└── <feature>_integration_test.dart         # End-to-end device/emulator tests
+```
+
+- Do not place loose tests directly in `test/features/<feature>/` or group them under ad-hoc `unit/` or `widget/` folders.
+- Feature-specific test helpers/factories belong alongside the layer tests that use them.
+
+## 5. High-risk regression suites
 
 The following areas deserve dedicated tests before major refactors:
 
@@ -107,7 +133,7 @@ The following areas deserve dedicated tests before major refactors:
 | Cloud Sync | No cross-user read/write; consent is enforced |
 | Media lifecycle | Controller is disposed and stale playback is not retained |
 
-## 5. Test data policy
+## 6. Test data policy
 
 - Use fixtures with explicit names and known values.
 - Keep fixtures out of production repository fallback paths.
@@ -116,7 +142,7 @@ The following areas deserve dedicated tests before major refactors:
 - Make time-dependent tests deterministic with injected clocks or explicit dates.
 - Clean up temporary files and database instances.
 
-## 6. Failure reporting
+## 7. Failure reporting
 
 When a test fails:
 

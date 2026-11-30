@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/models/user_profile_entity.dart';
 import '../../../../core/router/app_router.dart';
@@ -23,6 +24,7 @@ class PlanReadyScreen extends ConsumerStatefulWidget {
 
 class _PlanReadyScreenState extends ConsumerState<PlanReadyScreen> {
   UserProfileEntity? _profile;
+  bool _isActivating = false;
 
   @override
   void initState() {
@@ -40,6 +42,38 @@ class _PlanReadyScreenState extends ConsumerState<PlanReadyScreen> {
     if (mounted) setState(() => _profile = p);
   }
 
+  Future<void> _activateAndGoHome() async {
+    if (_isActivating) return;
+    setState(() => _isActivating = true);
+
+    try {
+      final draft = ref.read(draftProgramProvider);
+      if (draft != null) {
+        await AppDatabase.instance.saveDynamicProgram(
+          program: draft.program,
+          sessions: draft.sessions,
+        );
+      }
+
+      ref.read(hasCompletedOnboardingProvider.notifier).state = true;
+
+      if (mounted) {
+        context.go(AppRoutes.home);
+      }
+    } catch (e) {
+      debugPrint('[PlanReadyScreen] Error activating program: $e');
+      if (mounted) {
+        setState(() => _isActivating = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('We couldn’t activate your plan. Please try again.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final onboarding = Translations.of(context).onboarding;
@@ -51,7 +85,8 @@ class _PlanReadyScreenState extends ConsumerState<PlanReadyScreen> {
     final isBulking = p?.goal.contains('muscle') == true;
     final isCutting = p?.goal.contains('fat_loss') == true;
 
-    final programTitle = draft?.program.name ??
+    final programTitle =
+        draft?.program.name ??
         (isBulking
             ? t.program.bulking.title
             : (isCutting ? t.program.cutting.title : t.program.maintain.title));
@@ -59,11 +94,12 @@ class _PlanReadyScreenState extends ConsumerState<PlanReadyScreen> {
     final programSubtitle = isBulking
         ? t.program.bulking.subtitle
         : (isCutting
-            ? t.program.cutting.subtitle
-            : t.program.maintain.subtitle);
+              ? t.program.cutting.subtitle
+              : t.program.maintain.subtitle);
 
     final freq = draft?.program.weeklyFrequency ?? (p?.weeklyFrequency ?? 4);
-    final dur = draft?.program.targetDurationMinutes ?? (p?.preferredDurationMin ?? 45);
+    final dur =
+        draft?.program.targetDurationMinutes ?? (p?.preferredDurationMin ?? 45);
     final levelId = p?.experienceLevel ?? 'beginner';
     final weeks = p?.targetTimeframeWeeks ?? 12;
 
@@ -234,7 +270,10 @@ class _PlanReadyScreenState extends ConsumerState<PlanReadyScreen> {
 
               // Checklist Fitur Program
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(18),
@@ -252,13 +291,12 @@ class _PlanReadyScreenState extends ConsumerState<PlanReadyScreen> {
 
               const Spacer(),
 
-              // Tombol View My Plan (Tetap di dalam flow Onboarding)
+              // Tombol Aktivasi Program & Langsung ke Halaman Utama
               AppButton.primary(
                 text: t.viewMyPlan,
                 size: AppButtonSize.large,
-                onPressed: () {
-                  context.push(AppRoutes.onboardingPlan);
-                },
+                isLoading: _isActivating,
+                onPressed: _activateAndGoHome,
               ),
               const SizedBox(height: 10),
             ],

@@ -58,6 +58,9 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   late final Translations$home$id home = Translations$home$id.internal(_root);
   late final Translations$onboarding$id onboarding =
       Translations$onboarding$id.internal(_root);
+  late final Translations$profile$id profile = Translations$profile$id.internal(
+    _root,
+  );
   late final Translations$workoutSession$id workoutSession =
       Translations$workoutSession$id.internal(_root);
   late final Translations$workouts$id workouts =
@@ -147,6 +150,17 @@ class Translations$onboarding$id {
       Translations$onboarding$ready$id.internal(_root);
   late final Translations$onboarding$preview$id preview =
       Translations$onboarding$preview$id.internal(_root);
+}
+
+// Path: profile
+class Translations$profile$id {
+  Translations$profile$id.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$profile$appSettings$id appSettings =
+      Translations$profile$appSettings$id.internal(_root);
 }
 
 // Path: workoutSession
@@ -826,6 +840,12 @@ class Translations$onboarding$nav$id {
 
   /// id: 'Buat Program Saya'
   String get createMyPlan => 'Buat Program Saya';
+
+  /// id: 'Sudah punya akun?'
+  String get alreadyHaveAccount => 'Sudah punya akun?';
+
+  /// id: 'Masuk'
+  String get signIn => 'Masuk';
 }
 
 // Path: onboarding.welcome
@@ -969,6 +989,13 @@ class Translations$onboarding$schedule$id {
   String get subtitle =>
       'Pilih jadwal latihan mingguan yang cocok dengan gaya hidup kamu.';
 
+  /// id: 'Frekuensi latihan'
+  String get frequencyTitle => 'Frekuensi latihan';
+
+  /// id: 'Berapa hari dalam seminggu kamu bisa latihan?'
+  String get frequencySubtitle =>
+      'Berapa hari dalam seminggu kamu bisa latihan?';
+
   /// id: '(other) {$n hari / minggu}'
   String daysPerWeek({required num n}) =>
       (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('id'))(
@@ -976,8 +1003,14 @@ class Translations$onboarding$schedule$id {
         other: '${n} hari / minggu',
       );
 
-  /// id: 'Durasi sesi'
-  String get sessionDuration => 'Durasi sesi';
+  /// id: 'Durasi tiap sesi'
+  String get sessionDuration => 'Durasi tiap sesi';
+
+  /// id: 'Berapa lama waktu latihan setiap sesi?'
+  String get durationSubtitle => 'Berapa lama waktu latihan setiap sesi?';
+
+  /// id: 'Estimasi waktu mingguan'
+  String get weeklyEstimate => 'Estimasi waktu mingguan';
 
   /// id: '$n menit'
   String minutes({required Object n}) => '${n} menit';
@@ -1089,8 +1122,8 @@ class Translations$onboarding$ready$id {
     'Disesuaikan dengan jadwal dan alat kamu',
   ];
 
-  /// id: 'Lihat Program Saya'
-  String get viewMyPlan => 'Lihat Program Saya';
+  /// id: 'Mulai Program Saya'
+  String get viewMyPlan => 'Mulai Program Saya';
 
   late final Translations$onboarding$ready$program$id program =
       Translations$onboarding$ready$program$id.internal(_root);
@@ -1138,6 +1171,107 @@ class Translations$onboarding$preview$id {
     required Object reps,
     required Object rests,
   }) => '${sets} set • ${reps} repetisi • istirahat ${rests} dtk';
+}
+
+// Path: profile.appSettings
+class Translations$profile$appSettings$id {
+  Translations$profile$appSettings$id.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// id: 'Pengaturan Aplikasi'
+  String get title => 'Pengaturan Aplikasi';
+
+  /// id: 'Sesuaikan pengalaman aplikasi Anda.'
+  String get subtitle => 'Sesuaikan pengalaman aplikasi Anda.';
+
+  /// id: 'Bahasa'
+  String get language => 'Bahasa';
+
+  /// id: 'Pilih Bahasa'
+  String get selectLanguage => 'Pilih Bahasa';
+
+  /// id: 'English'
+  String get languageEnglish => 'English';
+
+  /// id: 'Bahasa Indonesia'
+  String get languageIndonesian => 'Bahasa Indonesia';
+
+  /// id: 'Tema'
+  String get theme => 'Tema';
+
+  /// id: 'Pilih Tema'
+  String get selectTheme => 'Pilih Tema';
+
+  /// id: 'Terang'
+  String get themeLight => 'Terang';
+
+  /// id: 'Gelap'
+  String get themeDark => 'Gelap';
+
+  /// id: 'Ikuti Sistem'
+  String get themeSystem => 'Ikuti Sistem';
+
+  /// id: 'Satuan'
+  String get units => 'Satuan';
+
+  /// id: 'Pilih Satuan'
+  String get selectUnits => 'Pilih Satuan';
+
+  /// id: 'Metrik (kg, cm)'
+  String get unitsMetric => 'Metrik (kg, cm)';
+
+  /// id: 'Imperial (lbs, in)'
+  String get unitsImperial => 'Imperial (lbs, in)';
+
+  /// id: 'Umpan Balik Haptik'
+  String get hapticFeedback => 'Umpan Balik Haptik';
+
+  /// id: 'Getar saat aksi (mulai, istirahat, selesai)'
+  String get hapticFeedbackSubtitle =>
+      'Getar saat aksi (mulai, istirahat, selesai)';
+
+  /// id: 'Efek Suara'
+  String get soundEffects => 'Efek Suara';
+
+  /// id: 'Timer latihan dan transisi'
+  String get soundEffectsSubtitle => 'Timer latihan dan transisi';
+
+  /// id: 'Sinkronisasi Data'
+  String get dataSync => 'Sinkronisasi Data';
+
+  /// id: 'Cadangkan data Anda ke akun'
+  String get dataSyncSubtitle => 'Cadangkan data Anda ke akun';
+
+  /// id: 'Gagal menyimpan pengaturan. Silakan coba lagi.'
+  String get saveError => 'Gagal menyimpan pengaturan. Silakan coba lagi.';
+
+  /// id: 'Sinkronisasi Cloud dinonaktifkan untuk sesi ini, tetapi preferensinya gagal disimpan.'
+  String get cloudSyncDisableError =>
+      'Sinkronisasi Cloud dinonaktifkan untuk sesi ini, tetapi preferensinya gagal disimpan.';
+
+  /// id: 'Masuk dengan akun terlebih dahulu sebelum mengaktifkan Sinkronisasi Cloud.'
+  String get cloudSyncSignInRequired =>
+      'Masuk dengan akun terlebih dahulu sebelum mengaktifkan Sinkronisasi Cloud.';
+
+  /// id: 'Gagal mengaktifkan Sinkronisasi Cloud. Silakan coba lagi.'
+  String get cloudSyncEnableError =>
+      'Gagal mengaktifkan Sinkronisasi Cloud. Silakan coba lagi.';
+
+  /// id: 'Aktifkan Sinkronisasi Cloud?'
+  String get cloudSyncDialogTitle => 'Aktifkan Sinkronisasi Cloud?';
+
+  /// id: 'Profil, pengaturan, riwayat latihan, dan data progres Anda akan disinkronkan ke akun Supabase Anda. Data SQLite lokal tetap tersimpan di perangkat ini. Anda dapat menonaktifkan Sinkronisasi Cloud kapan saja.'
+  String get cloudSyncDialogBody =>
+      'Profil, pengaturan, riwayat latihan, dan data progres Anda akan disinkronkan ke akun Supabase Anda. Data SQLite lokal tetap tersimpan di perangkat ini. Anda dapat menonaktifkan Sinkronisasi Cloud kapan saja.';
+
+  /// id: 'Nanti saja'
+  String get cloudSyncDialogCancel => 'Nanti saja';
+
+  /// id: 'Setuju dan aktifkan'
+  String get cloudSyncDialogConfirm => 'Setuju dan aktifkan';
 }
 
 // Path: workoutSession.completedScreen
@@ -1402,54 +1536,6 @@ class Translations$workouts$workoutDetail$id {
 
   /// id: 'repetisi'
   String get repsUnit => 'repetisi';
-}
-
-// Path: workouts.workoutDetail.stages
-class Translations$workouts$workoutDetail$stages$id {
-  Translations$workouts$workoutDetail$stages$id.internal(this._root);
-
-  final Translations _root; // ignore: unused_field
-
-  // Translations
-  late final Translations$workouts$workoutDetail$stages$warmup$id warmup =
-      Translations$workouts$workoutDetail$stages$warmup$id.internal(_root);
-  late final Translations$workouts$workoutDetail$stages$main$id main =
-      Translations$workouts$workoutDetail$stages$main$id.internal(_root);
-  late final Translations$workouts$workoutDetail$stages$cooldown$id cooldown =
-      Translations$workouts$workoutDetail$stages$cooldown$id.internal(_root);
-}
-
-// Path: workouts.workoutDetail.stages.warmup
-class Translations$workouts$workoutDetail$stages$warmup$id {
-  Translations$workouts$workoutDetail$stages$warmup$id.internal(this._root);
-
-  final Translations _root; // ignore: unused_field
-
-  // Translations
-  String get title => 'Pemanasan';
-  String get subtitle => 'Persiapan';
-}
-
-// Path: workouts.workoutDetail.stages.main
-class Translations$workouts$workoutDetail$stages$main$id {
-  Translations$workouts$workoutDetail$stages$main$id.internal(this._root);
-
-  final Translations _root; // ignore: unused_field
-
-  // Translations
-  String get title => 'Latihan Inti';
-  String get subtitle => 'Latihan Utama';
-}
-
-// Path: workouts.workoutDetail.stages.cooldown
-class Translations$workouts$workoutDetail$stages$cooldown$id {
-  Translations$workouts$workoutDetail$stages$cooldown$id.internal(this._root);
-
-  final Translations _root; // ignore: unused_field
-
-  // Translations
-  String get title => 'Pendinginan';
-  String get subtitle => 'Pemulihan';
 }
 
 // Path: workouts.filter
@@ -2249,6 +2335,21 @@ class Translations$workouts$session$status$id {
   String get scheduled => 'Terjadwal';
 }
 
+// Path: workouts.workoutDetail.stages
+class Translations$workouts$workoutDetail$stages$id {
+  Translations$workouts$workoutDetail$stages$id.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$workouts$workoutDetail$stages$warmup$id warmup =
+      Translations$workouts$workoutDetail$stages$warmup$id.internal(_root);
+  late final Translations$workouts$workoutDetail$stages$main$id main =
+      Translations$workouts$workoutDetail$stages$main$id.internal(_root);
+  late final Translations$workouts$workoutDetail$stages$cooldown$id cooldown =
+      Translations$workouts$workoutDetail$stages$cooldown$id.internal(_root);
+}
+
 // Path: core.progress.workout.noPerformance
 class Translations$core$progress$workout$noPerformance$id {
   Translations$core$progress$workout$noPerformance$id.internal(this._root);
@@ -2354,6 +2455,51 @@ class Translations$onboarding$ready$program$maintain$id {
 
   /// id: 'Kekuatan & Kebugaran Umum'
   String get subtitle => 'Kekuatan & Kebugaran Umum';
+}
+
+// Path: workouts.workoutDetail.stages.warmup
+class Translations$workouts$workoutDetail$stages$warmup$id {
+  Translations$workouts$workoutDetail$stages$warmup$id.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// id: 'Pemanasan'
+  String get title => 'Pemanasan';
+
+  /// id: 'Persiapan'
+  String get subtitle => 'Persiapan';
+}
+
+// Path: workouts.workoutDetail.stages.main
+class Translations$workouts$workoutDetail$stages$main$id {
+  Translations$workouts$workoutDetail$stages$main$id.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// id: 'Latihan Inti'
+  String get title => 'Latihan Inti';
+
+  /// id: 'Latihan Utama'
+  String get subtitle => 'Latihan Utama';
+}
+
+// Path: workouts.workoutDetail.stages.cooldown
+class Translations$workouts$workoutDetail$stages$cooldown$id {
+  Translations$workouts$workoutDetail$stages$cooldown$id.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// id: 'Pendinginan'
+  String get title => 'Pendinginan';
+
+  /// id: 'Pemulihan'
+  String get subtitle => 'Pemulihan';
 }
 
 /// The flat map containing all translations for locale <id>.
@@ -2589,6 +2735,8 @@ extension on Translations {
       'onboarding.nav.getStarted' => 'Mulai Sekarang ➔',
       'onboarding.nav.continueCta' => 'Lanjut',
       'onboarding.nav.createMyPlan' => 'Buat Program Saya',
+      'onboarding.nav.alreadyHaveAccount' => 'Sudah punya akun?',
+      'onboarding.nav.signIn' => 'Masuk',
       'onboarding.welcome.brand' => 'Workout\nCoach',
       'onboarding.welcome.title' => 'Coach Latihan\nPribadi Kamu',
       'onboarding.welcome.subtitle' => 'Dapatkan program latihan sesuai\ntujuan, kondisi tubuh,\ndan gaya hidup kamu.',
@@ -2657,13 +2805,19 @@ extension on Translations {
       'onboarding.schedule.title' => 'Seberapa sering kamu bisa latihan?',
       'onboarding.schedule.subtitle' =>
         'Pilih jadwal latihan mingguan yang cocok dengan gaya hidup kamu.',
+      'onboarding.schedule.frequencyTitle' => 'Frekuensi latihan',
+      'onboarding.schedule.frequencySubtitle' =>
+        'Berapa hari dalam seminggu kamu bisa latihan?',
       'onboarding.schedule.daysPerWeek' =>
         ({required num n}) =>
             (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('id'))(
               n,
               other: '${n} hari / minggu',
             ),
-      'onboarding.schedule.sessionDuration' => 'Durasi sesi',
+      'onboarding.schedule.sessionDuration' => 'Durasi tiap sesi',
+      'onboarding.schedule.durationSubtitle' =>
+        'Berapa lama waktu latihan setiap sesi?',
+      'onboarding.schedule.weeklyEstimate' => 'Estimasi waktu mingguan',
       'onboarding.schedule.minutes' => ({required Object n}) => '${n} menit',
       'onboarding.equipment.title' => 'Peralatan apa yang kamu punya?',
       'onboarding.equipment.subtitle' => 'Pilih semua yang sesuai.',
@@ -2718,7 +2872,7 @@ extension on Translations {
       'onboarding.ready.features.2' => 'Dirancang untuk latihan di rumah',
       'onboarding.ready.features.3' =>
         'Disesuaikan dengan jadwal dan alat kamu',
-      'onboarding.ready.viewMyPlan' => 'Lihat Program Saya',
+      'onboarding.ready.viewMyPlan' => 'Mulai Program Saya',
       'onboarding.ready.program.bulking.title' => 'Program Bulking',
       'onboarding.ready.program.bulking.subtitle' => 'Massa Otot & Kekuatan',
       'onboarding.ready.program.cutting.title' => 'Program Turun Lemak',
@@ -2746,6 +2900,40 @@ extension on Translations {
         required Object reps,
         required Object rests,
       }) => '${sets} set • ${reps} repetisi • istirahat ${rests} dtk',
+      'profile.appSettings.title' => 'Pengaturan Aplikasi',
+      'profile.appSettings.subtitle' => 'Sesuaikan pengalaman aplikasi Anda.',
+      'profile.appSettings.language' => 'Bahasa',
+      'profile.appSettings.selectLanguage' => 'Pilih Bahasa',
+      'profile.appSettings.languageEnglish' => 'English',
+      'profile.appSettings.languageIndonesian' => 'Bahasa Indonesia',
+      'profile.appSettings.theme' => 'Tema',
+      'profile.appSettings.selectTheme' => 'Pilih Tema',
+      'profile.appSettings.themeLight' => 'Terang',
+      'profile.appSettings.themeDark' => 'Gelap',
+      'profile.appSettings.themeSystem' => 'Ikuti Sistem',
+      'profile.appSettings.units' => 'Satuan',
+      'profile.appSettings.selectUnits' => 'Pilih Satuan',
+      'profile.appSettings.unitsMetric' => 'Metrik (kg, cm)',
+      'profile.appSettings.unitsImperial' => 'Imperial (lbs, in)',
+      'profile.appSettings.hapticFeedback' => 'Umpan Balik Haptik',
+      'profile.appSettings.hapticFeedbackSubtitle' =>
+        'Getar saat aksi (mulai, istirahat, selesai)',
+      'profile.appSettings.soundEffects' => 'Efek Suara',
+      'profile.appSettings.soundEffectsSubtitle' =>
+        'Timer latihan dan transisi',
+      'profile.appSettings.dataSync' => 'Sinkronisasi Data',
+      'profile.appSettings.dataSyncSubtitle' => 'Cadangkan data Anda ke akun',
+      'profile.appSettings.saveError' =>
+        'Gagal menyimpan pengaturan. Silakan coba lagi.',
+      'profile.appSettings.cloudSyncDisableError' => 'Sinkronisasi Cloud dinonaktifkan untuk sesi ini, tetapi preferensinya gagal disimpan.',
+      'profile.appSettings.cloudSyncSignInRequired' => 'Masuk dengan akun terlebih dahulu sebelum mengaktifkan Sinkronisasi Cloud.',
+      'profile.appSettings.cloudSyncEnableError' =>
+        'Gagal mengaktifkan Sinkronisasi Cloud. Silakan coba lagi.',
+      'profile.appSettings.cloudSyncDialogTitle' =>
+        'Aktifkan Sinkronisasi Cloud?',
+      'profile.appSettings.cloudSyncDialogBody' => 'Profil, pengaturan, riwayat latihan, dan data progres Anda akan disinkronkan ke akun Supabase Anda. Data SQLite lokal tetap tersimpan di perangkat ini. Anda dapat menonaktifkan Sinkronisasi Cloud kapan saja.',
+      'profile.appSettings.cloudSyncDialogCancel' => 'Nanti saja',
+      'profile.appSettings.cloudSyncDialogConfirm' => 'Setuju dan aktifkan',
       'workoutSession.exerciseProgress' => ({
         required Object current,
         required Object total,
@@ -2894,7 +3082,9 @@ extension on Translations {
       }) => '${completed}/${total} latihan',
       'workouts.weeklySchedule.current' => 'Saat Ini',
       'workouts.weeklySchedule.weekShort' => ({required Object n}) => 'W${n}',
-      'workouts.weeklySchedule.weekNumber' => ({required Object n}) => 'Minggu ${n}',
+      'workouts.weeklySchedule.weekNumber' => ({
+        required Object n,
+      }) => 'Minggu ${n}',
       'workouts.weeklySchedule.empty' =>
         'Tidak ada sesi latihan yang dijadwalkan untuk minggu ini.',
       'workouts.weeklySchedule.previewTitle' => 'Mode pratinjau',

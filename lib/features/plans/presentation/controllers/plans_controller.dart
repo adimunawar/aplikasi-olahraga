@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/database/app_database.dart';
 import '../../../profile/data/datasources/user_supabase_datasource.dart';
 import '../../../program/data/repositories/programs_repository_impl.dart';
@@ -15,12 +16,12 @@ final plansUserDatasourceProvider = Provider<UserSupabaseDatasource>((ref) {
 
 final plansControllerProvider =
     StateNotifierProvider<PlansController, PlansState>((ref) {
-  return PlansController(
-    programsRepo: ref.watch(plansProgramsRepositoryProvider),
-    userDatasource: ref.watch(plansUserDatasourceProvider),
-    database: AppDatabase.instance,
-  );
-});
+      return PlansController(
+        programsRepo: ref.watch(plansProgramsRepositoryProvider),
+        userDatasource: ref.watch(plansUserDatasourceProvider),
+        database: AppDatabase.instance,
+      );
+    });
 
 /// Riverpod Controller untuk Halaman Plans
 class PlansController extends StateNotifier<PlansState> {
@@ -32,7 +33,7 @@ class PlansController extends StateNotifier<PlansState> {
     required this._programsRepo,
     required this._userDatasource,
     required this._database,
-  })  : super(const PlansState()) {
+  }) : super(const PlansState()) {
     loadPrograms();
   }
 
@@ -42,20 +43,27 @@ class PlansController extends StateNotifier<PlansState> {
     try {
       final active = await _programsRepo.getActiveProgram();
       final all = await _programsRepo.fetchAllProgramsFromRemote();
-      final others = all.where((p) => p.id != active.id).toList();
+      final resolvedActive = active ?? all.firstOrNull;
+      final others = resolvedActive == null
+          ? all
+          : all.where((p) => p.id != resolvedActive.id).toList();
 
-      final completedDays = await _database.getCompletedDayNumbers(active.id);
+      final completedDays = resolvedActive == null
+          ? const <int>{}
+          : await _database.getCompletedDayNumbers(resolvedActive.id);
 
-      final totalWorkouts = active.totalWeeks * active.daysPerWeek;
+      final totalWorkouts = resolvedActive == null
+          ? 0
+          : resolvedActive.totalWeeks * resolvedActive.daysPerWeek;
       final progress = totalWorkouts > 0
           ? (completedDays.length / totalWorkouts).clamp(0.0, 1.0)
-          : 0.37;
+          : 0.0;
 
       state = state.copyWith(
-        activeProgram: active,
+        activeProgram: resolvedActive,
         otherPrograms: others,
         completedDayNumbers: completedDays,
-        currentWeek: 3,
+        currentWeek: 1,
         selectedWeekNumber: state.selectedWeekNumber,
         progressPercent: progress,
         isLoading: false,

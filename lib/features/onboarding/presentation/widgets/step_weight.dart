@@ -1,0 +1,102 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../i18n/strings.g.dart';
+import 'onboarding_step_header.dart';
+import 'onboarding_stepper_card.dart';
+import 'step_weight/step_weight_widgets.dart';
+
+/// Step 4 of 8: Current weight & target weight.
+class StepWeight extends StatelessWidget {
+  final double currentWeightKg;
+  final double targetWeightKg;
+  final String gender;
+  final String goal;
+  final ValueChanged<double> onCurrentWeightChanged;
+  final ValueChanged<double> onTargetWeightChanged;
+
+  const StepWeight({
+    super.key,
+    required this.currentWeightKg,
+    required this.targetWeightKg,
+    this.gender = 'male',
+    this.goal = 'muscle_gain',
+    required this.onCurrentWeightChanged,
+    required this.onTargetWeightChanged,
+  });
+
+  static const double _minWeightKg = 30.0;
+  static const double _maxWeightKg = 250.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Translations.of(context).onboarding.bodyTarget;
+
+    final diff = targetWeightKg - currentWeightKg;
+    final absDiff = diff.abs();
+    final isGain = diff > 0.05;
+    final isLoss = diff < -0.05;
+    final hasGoalMismatch =
+        (goal == 'fat_loss' && isGain) || (goal == 'muscle_gain' && isLoss);
+
+    final insightTitle = isGain
+        ? t.insight.gainTitle(diff: diff.toStringAsFixed(1))
+        : (isLoss
+              ? t.insight.lossTitle(diff: diff.toStringAsFixed(1))
+              : t.insight.maintainTitle);
+
+    final insightHint = isGain
+        ? t.insight.gainHint(
+            minWeeks: (absDiff / 0.5).round(),
+            maxWeeks: (absDiff / 0.25).round(),
+          )
+        : (isLoss
+              ? t.insight.lossHint(
+                  minWeeks: (absDiff / 1.0).round(),
+                  maxWeeks: (absDiff / 0.5).round(),
+                )
+              : t.insight.maintainHint);
+
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          OnboardingStepHeader(title: t.currentWeight, subtitle: t.subtitle),
+          const SizedBox(height: 24),
+          OnboardingStepperCard(
+            label: t.currentWeight,
+            unit: t.unit,
+            value: currentWeightKg,
+            step: 0.5,
+            minValue: _minWeightKg,
+            maxValue: _maxWeightKg,
+            icon: Icons.monitor_weight_outlined,
+            highlightBorder: true,
+            onChanged: (val) =>
+                onCurrentWeightChanged(double.parse(val.toStringAsFixed(1))),
+          ),
+          const SizedBox(height: 16),
+          OnboardingStepperCard(
+            label: t.targetWeight,
+            unit: t.unit,
+            value: targetWeightKg,
+            step: 0.5,
+            minValue: _minWeightKg,
+            maxValue: _maxWeightKg,
+            icon: Icons.track_changes_rounded,
+            onChanged: (val) =>
+                onTargetWeightChanged(double.parse(val.toStringAsFixed(1))),
+          ),
+          const SizedBox(height: 20),
+          InsightBannerCard(
+            title: insightTitle,
+            hint: insightHint,
+            isWarning: hasGoalMismatch,
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+}

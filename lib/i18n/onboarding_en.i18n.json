@@ -3,7 +3,9 @@
     "progress": "$current of $total",
     "getStarted": "Get Started ➔",
     "continueCta": "Continue",
-    "createMyPlan": "Create My Plan"
+    "createMyPlan": "Create My Plan",
+    "alreadyHaveAccount": "Already have an account?",
+    "signIn": "Sign in"
   },
   "welcome": {
     "brand": "Workout\nCoach",
@@ -81,11 +83,15 @@
   "schedule": {
     "title": "How often can you work out?",
     "subtitle": "Choose a weekly workout schedule that fits your lifestyle.",
+    "frequencyTitle": "Training frequency",
+    "frequencySubtitle": "How many days per week can you work out?",
     "daysPerWeek": {
       "one": "$n day / week",
       "other": "$n days / week"
     },
     "sessionDuration": "Session duration",
+    "durationSubtitle": "How long is each workout session?",
+    "weeklyEstimate": "Estimated weekly time",
     "minutes": "$n min"
   },
   "equipment": {
@@ -135,7 +141,7 @@
       "Designed for home training",
       "Adapted to your schedule and equipment"
     ],
-    "viewMyPlan": "View My Plan",
+    "viewMyPlan": "Start My Plan",
     "program": {
       "bulking": {
         "title": "Bulking Program",
