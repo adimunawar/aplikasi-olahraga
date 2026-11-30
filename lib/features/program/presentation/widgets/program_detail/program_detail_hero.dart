@@ -6,16 +6,12 @@ import '../../../domain/models/workout_program.dart';
 
 class ProgramDetailHero extends StatelessWidget {
   final WorkoutProgram program;
-  final bool isBookmarked;
   final VoidCallback onBack;
-  final VoidCallback onToggleBookmark;
 
   const ProgramDetailHero({
     super.key,
     required this.program,
-    required this.isBookmarked,
     required this.onBack,
-    required this.onToggleBookmark,
   });
 
   @override
@@ -61,20 +57,12 @@ class ProgramDetailHero extends StatelessWidget {
             top: topPadding + 10,
             left: 16,
             right: 16,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _CircleOverlayButton(
-                  icon: Icons.arrow_back_rounded,
-                  onTap: onBack,
-                ),
-                _CircleOverlayButton(
-                  icon: isBookmarked
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
-                  onTap: onToggleBookmark,
-                ),
-              ],
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _CircleOverlayButton(
+                icon: Icons.arrow_back_rounded,
+                onTap: onBack,
+              ),
             ),
           ),
           Positioned(
