@@ -22,7 +22,6 @@ class ProgramDetailScreen extends ConsumerStatefulWidget {
 
 class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
   int _selectedTabIndex = 0;
-  bool _isBookmarked = false;
 
   void _handleDayTap(ProgramDay day, WorkoutProgram program) {
     if (day.isRest) {
@@ -144,21 +143,7 @@ class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
                 children: [
                   ProgramDetailHero(
                     program: program,
-                    isBookmarked: _isBookmarked,
                     onBack: () => context.pop(),
-                    onToggleBookmark: () {
-                      setState(() => _isBookmarked = !_isBookmarked);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            _isBookmarked
-                                ? 'Saved to bookmarks.'
-                                : 'Removed from bookmarks.',
-                          ),
-                          duration: const Duration(seconds: 2),
-                        ),
-                      );
-                    },
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
