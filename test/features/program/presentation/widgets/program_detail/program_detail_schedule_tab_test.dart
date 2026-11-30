@@ -112,7 +112,7 @@ void main() {
     await pumpTab(tester, program: _sampleProgram());
 
     expect(find.text('Weekly Schedule'), findsOneWidget);
-    expect(find.text('0/1 workouts'), findsOneWidget);
+    expect(find.text('0/1 training days'), findsOneWidget);
     expect(find.text('W1'), findsOneWidget);
     expect(find.text('W2'), findsOneWidget);
     expect(find.text('Day 1 • Upper Push'), findsOneWidget);
@@ -137,6 +137,18 @@ void main() {
     await pumpTab(tester, program: _sampleProgram(), selectedWeek: 2);
 
     expect(find.byIcon(Icons.check_rounded), findsNothing);
+    expect(find.text('W1'), findsOneWidget);
+    expect(find.text('W2'), findsOneWidget);
+  });
+
+  testWidgets('renders empty state when the selected week is out of range', (
+    tester,
+  ) async {
+    await pumpTab(tester, program: _sampleProgram(), selectedWeek: 5);
+
+    expect(find.text('Day 1 \u2022 Upper Push'), findsNothing);
+    expect(find.text('Day 8 \u2022 Lower Body'), findsNothing);
+    expect(find.text('W3'), findsNothing);
     expect(find.text('W1'), findsOneWidget);
     expect(find.text('W2'), findsOneWidget);
   });

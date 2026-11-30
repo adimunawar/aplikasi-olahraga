@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Weekly Schedule'), findsOneWidget);
-    expect(find.text('0/1 workouts'), findsOneWidget);
+    expect(find.text('0/1 training days'), findsOneWidget);
     expect(find.text('Day 1 • Upper Push'), findsOneWidget);
   });
 

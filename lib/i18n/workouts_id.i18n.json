@@ -18,6 +18,7 @@
   "weeklySchedule": {
     "title": "Jadwal Mingguan",
     "workoutCount": "$completed/$total latihan",
+    "trainingDayCount": "$completed/$total hari latihan",
     "current": "Saat Ini",
     "weekShort": "W$n",
     "weekNumber": "Minggu $n",

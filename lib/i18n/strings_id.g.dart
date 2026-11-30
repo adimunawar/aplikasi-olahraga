@@ -1379,6 +1379,10 @@ class Translations$workouts$weeklySchedule$id {
   String workoutCount({required Object completed, required Object total}) =>
       '${completed}/${total} latihan';
 
+  /// id: '$completed/$total hari latihan'
+  String trainingDayCount({required Object completed, required Object total}) =>
+      '${completed}/${total} hari latihan';
+
   /// id: 'Saat Ini'
   String get current => 'Saat Ini';
 
@@ -3083,6 +3087,10 @@ extension on Translations {
         required Object completed,
         required Object total,
       }) => '${completed}/${total} latihan',
+      'workouts.weeklySchedule.trainingDayCount' => ({
+        required Object completed,
+        required Object total,
+      }) => '${completed}/${total} hari latihan',
       'workouts.weeklySchedule.current' => 'Saat Ini',
       'workouts.weeklySchedule.weekShort' => ({required Object n}) => 'W${n}',
       'workouts.weeklySchedule.weekNumber' => ({

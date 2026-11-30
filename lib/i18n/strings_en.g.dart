@@ -1277,6 +1277,9 @@ class _Translations$workouts$weeklySchedule$en
   String workoutCount({required Object completed, required Object total}) =>
       '${completed}/${total} workouts';
   @override
+  String trainingDayCount({required Object completed, required Object total}) =>
+      '${completed}/${total} training days';
+  @override
   String get current => 'Current';
   @override
   String weekShort({required Object n}) => 'W${n}';
@@ -2985,6 +2988,10 @@ extension on TranslationsEn {
         required Object completed,
         required Object total,
       }) => '${completed}/${total} workouts',
+      'workouts.weeklySchedule.trainingDayCount' => ({
+        required Object completed,
+        required Object total,
+      }) => '${completed}/${total} training days',
       'workouts.weeklySchedule.current' => 'Current',
       'workouts.weeklySchedule.weekShort' => ({required Object n}) => 'W${n}',
       'workouts.weeklySchedule.weekNumber' => ({

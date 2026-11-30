@@ -30,12 +30,9 @@ class ProgramDetailScheduleTab extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final week = program.weeks.isEmpty
         ? null
-        : program.weeks.firstWhere(
-            (w) => w.weekNumber == selectedWeek,
-            orElse: () => program.weeks.first,
-          );
+        : program.weeks.where((w) => w.weekNumber == selectedWeek).firstOrNull;
     final days = week?.days ?? const <ProgramDay>[];
-    final workoutCount = days.where((d) => !d.isRest).length;
+    final trainingDayCount = days.where((d) => !d.isRest).length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,9 +49,9 @@ class ProgramDetailScheduleTab extends StatelessWidget {
               ),
             ),
             Text(
-              t.workouts.weeklySchedule.workoutCount(
+              t.workouts.weeklySchedule.trainingDayCount(
                 completed: 0,
-                total: workoutCount,
+                total: trainingDayCount,
               ),
               style: AppTypography.bodySmall.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -68,7 +65,7 @@ class ProgramDetailScheduleTab extends StatelessWidget {
         WeeklyScheduleSelector(
           selectedWeek: selectedWeek,
           currentWeek: 0,
-          totalWeeks: program.weeks.length,
+          totalWeeks: program.totalWeeks,
           weekProgress: const <int, WeekProgress>{},
           onWeekSelected: onSelectWeek,
         ),
