@@ -2,8 +2,6 @@ import 'package:flutter/foundation.dart';
 
 import '../../../progression/domain/models/progression_models.dart';
 
-import '../../../progression/domain/models/progression_models.dart';
-
 /// Model hasil akhir sesi latihan (Domain Layer murni & immutable)
 @immutable
 class WorkoutSessionResult {

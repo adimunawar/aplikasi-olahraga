@@ -18,8 +18,6 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final PageController _pageController = PageController();
-  int _currentStep = 0; // 0: Welcome, 1..7: Steps 1..7
-  bool _isCreatingPlan = false;
 
   void _nextStep() {
     if (ref.read(onboardingControllerProvider.notifier).nextStep()) {
