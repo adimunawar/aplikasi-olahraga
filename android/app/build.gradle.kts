@@ -38,11 +38,9 @@ android {
 
     defaultConfig {
         // Keep this stable for the production application identity.
-        // Keep this stable for the production application identity.
         applicationId = "com.homefitness.workout_app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml.
         // Uses the version code from pubspec.yaml.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -59,17 +57,6 @@ android {
             applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
             manifestPlaceholders["appName"] = "Home Workout Coach Staging"
-        }
-    }
-
-    signingConfigs {
-        create("release") {
-            if (!releaseStoreFile.isNullOrBlank()) {
-                storeFile = file(releaseStoreFile)
-            }
-            storePassword = releaseStorePassword
-            keyAlias = releaseKeyAlias
-            keyPassword = releaseKeyPassword
         }
     }
 
