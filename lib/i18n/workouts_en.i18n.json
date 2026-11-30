@@ -55,7 +55,8 @@
       "inProgress": "In progress",
       "readyToStart": "Today • Ready to start",
       "missed": "Missed",
-      "scheduled": "Scheduled"
+      "scheduled": "Scheduled",
+      "rest": "Rest day"
     }
   },
   "workoutDetail": {

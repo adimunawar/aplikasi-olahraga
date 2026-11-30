@@ -17,6 +17,7 @@ class WorkoutSessionCard extends StatelessWidget {
   final bool isInProgress;
   final bool isActiveToday;
   final bool isMissed;
+  final bool isRestDay;
   final VoidCallback? onTap;
 
   const WorkoutSessionCard({
@@ -30,6 +31,7 @@ class WorkoutSessionCard extends StatelessWidget {
     required this.isInProgress,
     required this.isActiveToday,
     required this.isMissed,
+    this.isRestDay = false,
     required this.onTap,
   });
 
@@ -43,7 +45,9 @@ class WorkoutSessionCard extends StatelessWidget {
     final isLocked = !isActionable && !isMissed;
 
     // Status label text
-    final statusText = isCompleted
+    final statusText = isRestDay
+        ? t.workouts.session.status.rest
+        : isCompleted
         ? t.workouts.session.status.completed
         : isInProgress
         ? t.workouts.session.status.inProgress
@@ -58,7 +62,13 @@ class WorkoutSessionCard extends StatelessWidget {
     final Color badgeIconColor;
     final IconData badgeIcon;
 
-    if (isCompleted) {
+    if (isRestDay) {
+      badgeBg = isDark ? const Color(0xFF1E242C) : const Color(0xFFF1F5F9);
+      badgeIconColor = isDark
+          ? const Color(0xFF8B9CB2)
+          : const Color(0xFF64748B);
+      badgeIcon = Icons.self_improvement_rounded;
+    } else if (isCompleted) {
       badgeBg = isDark ? const Color(0xFF233B19) : const Color(0xFFDCFCE7);
       badgeIconColor = isDark
           ? const Color(0xFFA3E635)
@@ -108,7 +118,9 @@ class WorkoutSessionCard extends StatelessWidget {
     if (focusLabel != null && focusLabel!.trim().isNotEmpty) {
       subParts.add(focusLabel!.trim());
     }
-    subParts.add(durationStr);
+    if (!isRestDay) {
+      subParts.add(durationStr);
+    }
     subParts.add(statusText);
     final subtitleText = subParts.join(' • ');
 

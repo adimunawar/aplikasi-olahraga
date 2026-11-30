@@ -55,7 +55,8 @@
       "inProgress": "Sedang berlangsung",
       "readyToStart": "Hari Ini • Siap dimulai",
       "missed": "Terlewat",
-      "scheduled": "Terjadwal"
+      "scheduled": "Terjadwal",
+      "rest": "Hari istirahat"
     }
   },
   "workoutDetail": {

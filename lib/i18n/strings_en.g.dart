@@ -2221,6 +2221,8 @@ class _Translations$workouts$session$status$en
   String get missed => 'Missed';
   @override
   String get scheduled => 'Scheduled';
+  @override
+  String get rest => 'Rest day';
 }
 
 // Path: workouts.workoutDetail.stages
@@ -3022,6 +3024,7 @@ extension on TranslationsEn {
       'workouts.session.status.readyToStart' => 'Today • Ready to start',
       'workouts.session.status.missed' => 'Missed',
       'workouts.session.status.scheduled' => 'Scheduled',
+      'workouts.session.status.rest' => 'Rest day',
       'workouts.workoutDetail.readOnlyTitle' => 'Preview mode',
       'workouts.workoutDetail.readOnlyNotice' => 'You can review this workout plan. The start button unlocks on its scheduled day.',
       'workouts.workoutDetail.resume' => 'Resume Workout',
