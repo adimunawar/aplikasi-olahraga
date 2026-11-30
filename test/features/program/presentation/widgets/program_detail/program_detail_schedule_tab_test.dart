@@ -119,14 +119,26 @@ void main() {
     expect(find.text('Chest • Triceps • 30 min • Scheduled'), findsOneWidget);
   });
 
-  testWidgets('renders rest day with rest status and no duration', (
+  testWidgets(
+    'rest day card title is the localized rest label, not its focus',
+    (tester) async {
+      await pumpTab(tester, program: _sampleProgram());
+
+      expect(find.text('Day 2 \u2022 Rest day'), findsOneWidget);
+      expect(find.text('Day 2 \u2022 Active Recovery'), findsNothing);
+      expect(find.text('Rest day'), findsOneWidget);
+      expect(find.byIcon(Icons.self_improvement_rounded), findsOneWidget);
+    },
+  );
+
+  testWidgets('selected week pill is not claimed as the current week', (
     tester,
   ) async {
-    await pumpTab(tester, program: _sampleProgram());
+    await pumpTab(tester, program: _sampleProgram(), selectedWeek: 2);
 
-    expect(find.text('Day 2 • Active Recovery'), findsOneWidget);
-    expect(find.text('Rest day'), findsOneWidget);
-    expect(find.byIcon(Icons.self_improvement_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsNothing);
+    expect(find.text('W1'), findsOneWidget);
+    expect(find.text('W2'), findsOneWidget);
   });
 
   testWidgets('rest day is not tappable; its badge is the affordance', (
@@ -140,7 +152,7 @@ void main() {
       onDayTap: (day) => tapped = day,
     );
 
-    await tester.tap(find.text('Day 2 \u2022 Active Recovery'));
+    await tester.tap(find.text('Day 2 \u2022 Rest day'));
     await tester.pumpAndSettle();
 
     expect(tapped, isNull);

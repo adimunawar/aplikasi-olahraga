@@ -67,7 +67,7 @@ class ProgramDetailScheduleTab extends StatelessWidget {
         const SizedBox(height: 12),
         WeeklyScheduleSelector(
           selectedWeek: selectedWeek,
-          currentWeek: selectedWeek,
+          currentWeek: 0,
           totalWeeks: program.weeks.length,
           weekProgress: const <int, WeekProgress>{},
           onWeekSelected: onSelectWeek,
@@ -78,7 +78,9 @@ class ProgramDetailScheduleTab extends StatelessWidget {
           WorkoutSessionCard(
             dayNumber: day.day,
             dateText: t.workouts.session.day(n: day.day),
-            title: day.title ?? day.focus,
+            title:
+                day.title ??
+                (day.isRest ? t.workouts.session.status.rest : day.focus),
             focusLabel: _focusLabel(day),
             durationMinutes: day.estimatedDurationMinutes,
             isCompleted: false,
