@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Sistem tipografi "Home Bulking Coach v2" (PRD Bagian 12.1):
+/// Sistem tipografi "Home Workout Coach v2" (PRD Bagian 12.1):
 /// - Inter: Tipografi utama yang bersih, modern, dan sangat terbaca pada layar mobile.
 /// - FontFeature.tabularFigures: Untuk angka timer, repetisi, dan metrik agar lebar angka stabil.
 class AppTypography {

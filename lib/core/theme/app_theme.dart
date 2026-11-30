@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 
-/// Tema aplikasi "Home Bulking Coach v2" (PRD Bagian 12):
+/// Tema aplikasi "Home Workout Coach v2" (PRD Bagian 12):
 /// - Light Theme sebagai tema utama aplikasi: Bersih, lapang, modern, aksen lime-green.
 /// - Card radius: 18 dp
 /// - Button radius: 14 dp

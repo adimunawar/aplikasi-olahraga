@@ -75,8 +75,8 @@ class Translations$core$id {
 
   // Translations
 
-  /// id: 'Home Bulking Coach'
-  String get appName => 'Home Bulking Coach';
+  /// id: 'Home Workout Coach'
+  String get appName => 'Home Workout Coach';
 
   late final Translations$core$actions$id actions =
       Translations$core$actions$id.internal(_root);
@@ -2510,7 +2510,7 @@ class Translations$workouts$workoutDetail$stages$cooldown$id {
 extension on Translations {
   dynamic _flatMapFunction(String path) {
     return switch (path) {
-      'core.appName' => 'Home Bulking Coach',
+      'core.appName' => 'Home Workout Coach',
       'core.actions.save' => 'Simpan',
       'core.actions.cancel' => 'Batal',
       'core.actions.back' => 'Kembali',
