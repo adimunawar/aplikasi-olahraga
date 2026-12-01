@@ -253,13 +253,13 @@ Do not update documentation with claims that have not been verified in code or C
 
 ## 11. Required quality checks
 
-Before requesting review, run from the repository root:
+Before requesting review, ensure your pre-commit hook has validated your changes:
 
-- dart format --output=none --set-exit-if-changed lib test
-- flutter analyze
-- flutter test
+- The hook runs `dart format` and `flutter analyze` on staged Dart files automatically when you commit.
+- Enable the hook with `git config core.hooksPath .githooks` once per machine. If the hook does not run, check that this setting is applied.
+- Full analysis (`flutter analyze --no-pub --no-fatal-infos`) and full test suite (`flutter test --no-pub --coverage`) run on GitHub Actions via `.github/workflows/flutter-ci.yml` on every PR targeting develop/staging/main. Never declare a change complete based solely on a local check — wait for CI status to be green before marking work done.
 
-For coverage, run flutter test --coverage.
+For coverage, run `flutter test --coverage`.
 
 The current GitHub Actions workflow pins Flutter 3.50.0 and runs:
 
@@ -301,7 +301,7 @@ A change is complete only when:
 - Dark mode and light mode visual fidelity and contrast are confirmed.
 - UI screens adhere strictly to the modular component rule: high-level composition only (under 150–200 lines) with distinct sections, cards, and dialogs extracted into separate widget files in `widgets/`.
 - Code follows the dependency and ownership rules above.
-- Mandatory test coverage and verification are completed: all new or modified features include unit, widget, and integration tests (where applicable), all bug fixes include regression tests, and **never declare any change complete until all relevant tests, `flutter analyze`, and `dart format` checks have actually been run and verified passing**.
+- Mandatory test coverage and verification are completed: all new or modified features include unit, widget, and integration tests (where applicable), all bug fixes include regression tests. The pre-commit hook validates `dart format` and `flutter analyze` on staged files locally; full validation (`flutter analyze --no-pub --no-fatal-infos`, `flutter test --no-pub --coverage`) runs on GitHub Actions for every PR. Never declare any change complete until the relevant CI jobs have passed — do not rely solely on local check results.
 - No secrets or personal data are exposed.
 - Documentation and changelog are updated where required.
 - The pull request summary accurately reports the work and verification.
