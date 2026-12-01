@@ -1130,15 +1130,33 @@ class AppDatabase {
       return;
     }
 
-    final batch = db.batch();
-    for (final ex in exercises) {
-      batch.insert(
-        DatabaseTables.exercises,
-        ex.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-    }
-    await batch.commit(noResult: true);
+    await db.transaction((txn) async {
+      for (final exercise in exercises) {
+        final values = exercise.toMap();
+        final existing = await txn.query(
+          DatabaseTables.exercises,
+          columns: ['id'],
+          where: 'id = ?',
+          whereArgs: [exercise.id],
+          limit: 1,
+        );
+
+        if (existing.isEmpty) {
+          await txn.insert(DatabaseTables.exercises, values);
+        } else {
+          // Do not use ConflictAlgorithm.replace here. SQLite implements
+          // REPLACE as DELETE + INSERT, which can trigger ON DELETE CASCADE
+          // and erase program_exercises/progression_decisions that reference
+          // this stable exercise ID during a normal catalog refresh.
+          await txn.update(
+            DatabaseTables.exercises,
+            values,
+            where: 'id = ?',
+            whereArgs: [exercise.id],
+          );
+        }
+      }
+    });
   }
 
   Future<void> toggleExerciseFavorite(String id, bool isFavorite) async {
