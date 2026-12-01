@@ -204,14 +204,10 @@ class AppDatabase {
     required String column,
     required String definition,
   }) async {
-    try {
-      final info = await db.rawQuery('PRAGMA table_info($table)');
-      final columnExists = info.any((row) => row['name'] == column);
-      if (!columnExists) {
-        await db.execute('ALTER TABLE $table ADD COLUMN $column $definition');
-      }
-    } catch (e) {
-      debugPrint('[AppDatabase] Error adding column $column to $table: $e');
+    final info = await db.rawQuery('PRAGMA table_info($table)');
+    final columnExists = info.any((row) => row['name'] == column);
+    if (!columnExists) {
+      await db.execute('ALTER TABLE $table ADD COLUMN $column $definition');
     }
   }
 
@@ -620,24 +616,20 @@ class AppDatabase {
       return completedDays;
     }
 
-    await database;
-
-    try {
-      final rows = await db.query(
-        DatabaseTables.workoutSessions,
-        columns: ['program_day_id'],
-        where: programId != null
-            ? 'program_id = ? AND status = ?'
-            : 'status = ?',
-        whereArgs: programId != null
-            ? [programId, WorkoutSessionStatus.completed.toDbString()]
-            : [WorkoutSessionStatus.completed.toDbString()],
-      );
-      for (final r in rows) {
-        final dayId = (r['program_day_id'] as num?)?.toInt();
-        if (dayId != null) completedDays.add(dayId);
-      }
-    } catch (_) {}
+    final rows = await db.query(
+      DatabaseTables.workoutSessions,
+      columns: ['program_day_id'],
+      where: programId != null
+          ? 'program_id = ? AND status = ?'
+          : 'status = ?',
+      whereArgs: programId != null
+          ? [programId, WorkoutSessionStatus.completed.toDbString()]
+          : [WorkoutSessionStatus.completed.toDbString()],
+    );
+    for (final r in rows) {
+      final dayId = (r['program_day_id'] as num?)?.toInt();
+      if (dayId != null) completedDays.add(dayId);
+    }
 
     return completedDays;
   }
