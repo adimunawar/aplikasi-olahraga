@@ -169,6 +169,14 @@ void main() {
       },
     );
 
+    test('getRecentWorkouts returns empty when no local sessions exist', () async {
+      fakeDb.recentSessions = [];
+
+      final workouts = await repository.getRecentWorkouts();
+
+      expect(workouts, isEmpty);
+    });
+
     test('getRecentWorkouts maps workout session entity correctly', () async {
       final workouts = await repository.getRecentWorkouts();
 
