@@ -347,7 +347,7 @@ class AppDatabase {
     // Initial Seeder User Root
     await db.insert(DatabaseTables.users, {
       'id': 'default_user',
-      'email': 'adi@local.app',
+      'email': null,
       'created_at': now.toIso8601String(),
       'updated_at': now.toIso8601String(),
     });
@@ -1572,7 +1572,10 @@ class AppDatabase {
   // DATA MANAGEMENT & PRIVACY (SET-06)
   // ==========================================
 
-  /// Menghapus semua data lokal dan mereset ke state awal
+  /// Resets local guest data for internal maintenance and regression tests.
+  ///
+  /// This is intentionally not exposed as a user-facing action because it is
+  /// destructive and currently has no confirmation flow in the UI.
   Future<void> clearAllLocalData() async {
     final now = DateTime.now();
 
