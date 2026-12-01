@@ -1,33 +1,24 @@
-#!/bin/sh
-echo "🔍 Running dart format on staged files..."
+#!/usr/bin/env bash
+set -euo pipefail
 
-CHANGED=$(git diff --cached --name-only --diff-filter=ACM | grep '\.dart$')
-if [ -z "$CHANGED" ]; then
-    echo "No staged Dart files, skipping."
-    exit 0
+echo "Running Dart format check on staged Dart files..."
+
+# Read NUL-delimited paths into an array. This preserves spaces and special
+# characters while remaining compatible with older Bash versions (including
+# the system Bash shipped with macOS).
+staged_dart_files=()
+while IFS= read -r -d '' file; do
+  staged_dart_files+=("$file")
+done < <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.dart')
+
+if (("${#staged_dart_files[@]}" == 0)); then
+  echo "No staged Dart files; skipping Dart checks."
+  exit 0
 fi
 
-printf '%s\n' "$CHANGED" | xargs dart format --output=none --set-exit-if-changed
-RESULT=$?
+dart format --output=none --set-exit-if-changed "${staged_dart_files[@]}"
+echo "Dart format check passed."
 
-if [ $RESULT -ne 0 ]; then
-    echo ""
-    echo "❌ dart format failed! Run 'dart format lib test' to fix."
-    exit 1
-fi
-
-echo "✅ dart format passed."
-
-echo "🔍 Running flutter analyze on staged files..."
-STAGED_FILES=$(printf '%s ' $CHANGED)
-flutter analyze --no-pub $(echo $STAGED_FILES | tr '\n' ' ')
-RESULT=$?
-
-if [ $RESULT -ne 0 ]; then
-    echo ""
-    echo "❌ flutter analyze failed! Resolve issues before committing."
-    exit 1
-fi
-
-echo "✅ flutter analyze passed."
-exit 0
+echo "Running Flutter analyze on all staged Dart files..."
+flutter analyze --no-pub "${staged_dart_files[@]}"
+echo "Flutter analyze passed."
