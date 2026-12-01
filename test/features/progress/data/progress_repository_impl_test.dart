@@ -105,7 +105,10 @@ class FakeAppDatabase extends Fake implements AppDatabase {
   @override
   Future<List<ProgressionDecisionEntity>> getRecentProgressionMilestones({
     int limit = 5,
-  }) async => [];
+  }) async {
+    if (shouldThrow) throw Exception('Database error');
+    return [];
+  }
 
   @override
   Future<void> recordBodyWeight(double weightKg) async {
@@ -166,6 +169,17 @@ void main() {
       },
     );
 
+    test(
+      'getRecentWorkouts returns empty when no local sessions exist',
+      () async {
+        fakeDb.recentSessions = [];
+
+        final workouts = await repository.getRecentWorkouts();
+
+        expect(workouts, isEmpty);
+      },
+    );
+
     test('getRecentWorkouts maps workout session entity correctly', () async {
       final workouts = await repository.getRecentWorkouts();
 
@@ -193,22 +207,31 @@ void main() {
     });
 
     test(
-      'handles local database exceptions gracefully without crashing',
+      'propagates local database failures instead of returning empty data',
       () async {
         fakeDb.shouldThrow = true;
 
-        final metrics = await repository.getMetrics();
-        expect(metrics.workoutCount, 0);
-        expect(metrics.totalMinutes, 0);
-
-        final history = await repository.getWeightHistory();
-        expect(history, isEmpty);
-
-        final workouts = await repository.getRecentWorkouts();
-        expect(workouts, isEmpty);
-
-        final activity = await repository.getWeeklyActivity();
-        expect(activity, isEmpty);
+        await expectLater(repository.getMetrics(), throwsA(isA<Exception>()));
+        await expectLater(
+          repository.getWeightHistory(),
+          throwsA(isA<Exception>()),
+        );
+        await expectLater(
+          repository.getRecentWorkouts(),
+          throwsA(isA<Exception>()),
+        );
+        await expectLater(
+          repository.getWeeklyActivity(),
+          throwsA(isA<Exception>()),
+        );
+        await expectLater(
+          repository.getMovementVolume(),
+          throwsA(isA<Exception>()),
+        );
+        await expectLater(
+          repository.getProgressionMilestones(),
+          throwsA(isA<Exception>()),
+        );
       },
     );
   });

@@ -26,6 +26,8 @@ This changelog starts with the documentation baseline for the current portfolio 
 
 ### Fixed
 
+- Surface local Progress database read failures instead of converting them into zero metrics or empty activity, and show a retryable error while preserving previously loaded content.
+- Use a neutral workout label when a completed session has no saved program title, and keep an empty workout history genuinely empty.
 - Added generation token guard to `ActiveWorkoutVideoCard` to prevent stale asynchronous video initializations from overwriting newer video state or leaking audio during rapid exercise transitions.
 - Resolved dynamic localization for workout session program titles (`_programTitle`), respecting the active user locale with domain and Slang translation fallbacks.
 - Keep the active workout screen open when session finalization fails, with a localized retry action that reuses the same session.
