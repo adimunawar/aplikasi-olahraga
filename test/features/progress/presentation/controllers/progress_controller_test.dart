@@ -167,7 +167,8 @@ void main() {
         await controller.loadProgress();
 
         expect(controller.state.isLoading, false);
-        expect(controller.state.errorMessage, contains('Gagal memuat progres'));
+        expect(controller.state.errorMessage, 'Gagal memuat progres. Silakan coba lagi.');
+        expect(controller.state.errorMessage, isNot(contains('Network error')));
       },
     );
   });
