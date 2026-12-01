@@ -77,6 +77,7 @@ class SetCompletionRirSheet extends StatefulWidget {
 class _SetCompletionRirSheetState extends State<SetCompletionRirSheet> {
   late int _value;
   int _selectedRir = 2; // Default zona ideal (2 RIR)
+  double _selectedFormScore = 3.0; // Default form bagus
 
   List<_RirOption> _buildRirOptions(Translations t) {
     return [
@@ -134,7 +135,7 @@ class _SetCompletionRirSheetState extends State<SetCompletionRirSheet> {
       actualReps: widget.isDuration ? null : _value,
       durationSeconds: widget.isDuration ? _value : null,
       rir: _selectedRir,
-      formScore: 1.0,
+      formScore: _selectedFormScore,
     );
   }
 
@@ -419,6 +420,83 @@ class _SetCompletionRirSheetState extends State<SetCompletionRirSheet> {
               );
             }).toList(),
           ),
+          const SizedBox(height: 18),
+
+          // Section 3: Form Quality Selector
+          Text(
+            t.workoutSession.formQualityTitle,
+            style: AppTypography.titleMedium.copyWith(
+              fontWeight: FontWeight.w800,
+              fontSize: 14,
+              color: const Color(0xFF1A1D1E),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            t.workoutSession.formQualityQuestion,
+            style: AppTypography.bodySmall.copyWith(
+              color: const Color(0xFF64748B),
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Form quality options (1-5 scale)
+          Row(
+            children: [1.0, 2.0, 3.0, 4.0, 5.0].map((score) {
+              final isSelected = _selectedFormScore == score;
+              late Color bgColor, borderColor;
+              if (score <= 2.0) {
+                bgColor = isSelected ? const Color(0xFFFEE2E2) : Colors.white;
+                borderColor = isSelected
+                    ? const Color(0xFFEF4444)
+                    : const Color(0xFFE2E8F0);
+              } else if (score <= 3.5) {
+                bgColor = isSelected ? const Color(0xFFFEF3C7) : Colors.white;
+                borderColor = isSelected
+                    ? const Color(0xFFF59E0B)
+                    : const Color(0xFFE2E8F0);
+              } else {
+                bgColor = isSelected ? const Color(0xFFF3F9EA) : Colors.white;
+                borderColor = isSelected
+                    ? const Color(0xFF65A30D)
+                    : const Color(0xFFE2E8F0);
+              }
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: InkWell(
+                    onTap: () => setState(() => _selectedFormScore = score),
+                    borderRadius: BorderRadius.circular(12),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: bgColor,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: borderColor,
+                          width: isSelected ? 2.0 : 1.0,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        '$score',
+                        style: AppTypography.titleMedium.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: isSelected
+                              ? const Color(0xFF1A1D1E)
+                              : const Color(0xFF64748B),
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+
           const SizedBox(height: 18),
 
           // Confirm Button
