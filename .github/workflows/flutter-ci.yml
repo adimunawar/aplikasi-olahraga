@@ -6,13 +6,11 @@ on:
       - develop
       - staging
       - main
-  # PRs to develop/staging/main run quality checks. Staging pushes skip duplicate
-  # Analyze/Test jobs and run the Web build/deploy job; main follows release flow.
+  # Feature branches are validated by pull_request to avoid duplicate runs.
+  # Only staging pushes run the Flutter Web build/deploy job.
   push:
-    # Validate development and feature branches. Staging also triggers the
-    # Flutter Web build/deploy job below. Production main is updated by release flow.
-    branches-ignore:
-      - main
+    branches:
+      - staging
   workflow_dispatch:
 
 permissions:
