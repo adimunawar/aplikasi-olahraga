@@ -7,7 +7,7 @@ This document describes the release paths currently defined in GitHub Actions. T
 | Workflow | Trigger | Behavior |
 |---|---|---|
 | Flutter CI | Pull request to develop, staging, or main | Analyze and test |
-| Flutter CI | Push to development/feature branches | Analyze and test (staging additionally builds/deploys Web) |
+| Flutter CI | Push to non-main branches (including staging) | Analyze and test on development/feature branches; staging skips duplicate checks and builds/deploys Web |
 | Flutter CI | Manual dispatch on develop | Analyze/test, then configured signed develop APK build |
 | Build & Distribute Staging | Push to staging | Build signed Android release APK and distribute through Firebase App Distribution |
 
