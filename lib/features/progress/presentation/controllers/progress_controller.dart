@@ -148,7 +148,7 @@ class ProgressController extends StateNotifier<ProgressState> {
         activeProgramPercent: activeProgramPercent,
         isLoading: false,
       );
-    } catch (e) {
+    } catch (_) {
       state = state.copyWith(
         isLoading: false,
         errorMessage: 'Gagal memuat progres. Silakan coba lagi.',
@@ -165,7 +165,7 @@ class ProgressController extends StateNotifier<ProgressState> {
       await repository.recordWeight(newWeight);
       // Reload setelah pencatatan berhasil
       await loadProgress();
-    } catch (e) {
+    } catch (_) {
       state = state.copyWith(errorMessage: 'Gagal mencatat berat badan. Silakan coba lagi.');
     }
   }
