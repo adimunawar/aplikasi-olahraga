@@ -32,6 +32,14 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final state = ref.watch(progressControllerProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final hasCachedData =
+        state.metrics.workoutCount > 0 ||
+        state.currentWeight > 0 ||
+        state.weightHistory.isNotEmpty ||
+        state.weeklyActivity.any((day) => day.minutes > 0) ||
+        state.movementVolume.isNotEmpty ||
+        state.milestones.isNotEmpty ||
+        state.hasActiveProgram;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -91,8 +99,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               children: [
                 if (state.isLoading && state.recentWorkouts.isEmpty)
                   const LoadingState()
-                else if (state.errorMessage != null &&
-                    state.recentWorkouts.isEmpty)
+                else if (state.errorMessage != null && !hasCachedData)
                   ErrorState(
                     message: state.errorMessage!,
                     onRetry: () => ref
@@ -100,7 +107,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                         .loadProgress(),
                   )
                 else ...[
-                  if (state.errorMessage != null)
+                  if (state.errorMessage != null && hasCachedData)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 16),
                       child: ErrorState(
