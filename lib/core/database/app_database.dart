@@ -1130,15 +1130,86 @@ class AppDatabase {
       return;
     }
 
-    final batch = db.batch();
-    for (final ex in exercises) {
-      batch.insert(
-        DatabaseTables.exercises,
-        ex.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-    }
-    await batch.commit(noResult: true);
+    await db.transaction((txn) async {
+      for (final exercise in exercises) {
+        if (exercise.id.trim().isEmpty) {
+          throw ArgumentError.value(
+            exercise.id,
+            'exercise.id',
+            'Exercise ID must not be empty.',
+          );
+        }
+
+        final values = exercise.toMap();
+        final existing = await txn.query(
+          DatabaseTables.exercises,
+          columns: ['id', 'is_custom', 'created_by_user_id'],
+          where: 'id = ?',
+          whereArgs: [exercise.id],
+          limit: 1,
+        );
+
+        if (existing.isEmpty) {
+          await txn.insert(DatabaseTables.exercises, values);
+          continue;
+        }
+
+        final existingExercise = existing.single;
+        final isOwnedCustomExercise = existingExercise['is_custom'] == 1;
+        final existingOwnerId =
+            existingExercise['created_by_user_id'] as String?;
+        final ownerMismatch = existingOwnerId != exercise.createdByUserId;
+
+        // Never let a catalog/user sync overwrite an exercise owned by
+        // another user, even when the exercise is not marked as custom.
+        // A custom exercise also cannot be replaced by a catalog row.
+        if (ownerMismatch || (isOwnedCustomExercise && !exercise.isCustom)) {
+          continue;
+        }
+
+        // Do not use ConflictAlgorithm.replace here. SQLite implements
+        // REPLACE as DELETE + INSERT, which can trigger ON DELETE CASCADE
+        // and erase program_exercises/progression_decisions that reference
+        // this stable exercise ID during a normal catalog refresh.
+        final updatedRows = await txn.update(
+          DatabaseTables.exercises,
+          values,
+          where: 'id = ? AND created_by_user_id IS ?',
+          whereArgs: [exercise.id, existingOwnerId],
+        );
+
+        if (updatedRows == 0) {
+          // Re-check instead of silently dropping an exercise if the row
+          // changed between the lookup and the ownership-scoped update.
+          final currentRows = await txn.query(
+            DatabaseTables.exercises,
+            columns: ['id', 'is_custom', 'created_by_user_id'],
+            where: 'id = ?',
+            whereArgs: [exercise.id],
+            limit: 1,
+          );
+
+          if (currentRows.isEmpty) {
+            await txn.insert(DatabaseTables.exercises, values);
+            continue;
+          }
+
+          final currentRow = currentRows.single;
+          final currentOwnerId = currentRow['created_by_user_id'] as String?;
+          final currentIsCustom = currentRow['is_custom'] == 1;
+
+          if (currentOwnerId != exercise.createdByUserId ||
+              (currentIsCustom && !exercise.isCustom)) {
+            continue;
+          }
+
+          throw StateError(
+            'Failed to update exercise "${exercise.id}" despite matching '
+            'ownership. The catalog refresh was aborted.',
+          );
+        }
+      }
+    });
   }
 
   Future<void> toggleExerciseFavorite(String id, bool isFavorite) async {
