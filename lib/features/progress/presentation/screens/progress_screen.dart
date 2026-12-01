@@ -99,8 +99,19 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                         .read(progressControllerProvider.notifier)
                         .loadProgress(),
                   )
-                else
+                else ...[
+                  if (state.errorMessage != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: ErrorState(
+                        message: state.errorMessage!,
+                        onRetry: () => ref
+                            .read(progressControllerProvider.notifier)
+                            .loadProgress(),
+                      ),
+                    ),
                   _tabContent(state),
+                ],
               ],
             ),
           ),
