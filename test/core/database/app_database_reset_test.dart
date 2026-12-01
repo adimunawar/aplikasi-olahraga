@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:workout_app/core/database/app_database.dart';
+import 'package:workout_app/core/database/database_tables.dart';
 import 'package:workout_app/core/database/models/exercise_entity.dart';
 
 void main() {
@@ -61,14 +62,14 @@ void main() {
       await appDatabase.clearAllLocalData();
 
       final users = await db.query(
-        'users',
+        DatabaseTables.users,
         where: 'id = ?',
         whereArgs: ['default_user'],
       );
-      final profiles = await db.query('user_profiles');
-      final settings = await db.query('user_settings');
-      final programs = await db.query('training_programs');
-      final exercises = await db.query('exercises');
+      final profiles = await db.query(DatabaseTables.userProfiles);
+      final settings = await db.query(DatabaseTables.userSettings);
+      final programs = await db.query(DatabaseTables.trainingPrograms);
+      final exercises = await db.query(DatabaseTables.exercises);
 
       expect(users, hasLength(1));
       expect(profiles, hasLength(1));
