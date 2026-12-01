@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:workout_app/core/database/app_database.dart';
@@ -111,6 +110,44 @@ void main() {
       expect(storedExercise.single['name_en'], 'Push Up Updated');
       expect(storedPrescription, hasLength(1));
       expect(storedPrescription.single['exercise_id'], 'push_up');
+
+      final customExercise = ExerciseEntity(
+        id: 'custom_push_up',
+        nameId: 'Latihan Pribadi',
+        nameEn: 'Personal Push Up',
+        category: 'push',
+        primaryMusclesJson: '[]',
+        stabilizerMusclesJson: '[]',
+        stepsIdJson: '[]',
+        stepsEnJson: '[]',
+        isCustom: true,
+        createdByUserId: 'another_local_user',
+        createdAt: now,
+        updatedAt: now,
+      );
+      await AppDatabase.instance.insertExercises([customExercise]);
+
+      final catalogExercise = ExerciseEntity(
+        id: 'custom_push_up',
+        nameId: 'Catalog Push Up',
+        nameEn: 'Catalog Push Up',
+        category: 'push',
+        primaryMusclesJson: '[]',
+        stabilizerMusclesJson: '[]',
+        stepsIdJson: '[]',
+        stepsEnJson: '[]',
+        createdAt: now,
+        updatedAt: now,
+      );
+      await AppDatabase.instance.insertExercises([catalogExercise]);
+
+      final storedCustomExercise = await database.query(
+        'exercises',
+        where: 'id = ?',
+        whereArgs: ['custom_push_up'],
+      );
+      expect(storedCustomExercise.single['name_en'], 'Personal Push Up');
+      expect(storedCustomExercise.single['created_by_user_id'], 'another_local_user');
     },
   );
 }
