@@ -42,19 +42,27 @@ void main() {
     testWidgets(
       'HomeGreetingHeader does not invent a name when profile is blank',
       (tester) async {
-      await tester.pumpWidget(
-        createLocalizedTestWidget(
-          const HomeGreetingHeader(
-            userName: '',
-            hasUnreadNotification: false,
+        await tester.pumpWidget(
+          createLocalizedTestWidget(
+            const HomeGreetingHeader(
+              userName: '',
+              hasUnreadNotification: false,
+            ),
           ),
-        ),
-      );
+        );
 
-      final greeting = tester.widget<Text>(find.byType(Text).first).data ?? '';
-      expect(greeting, isNot(contains('Adi')));
-      expect(greeting, isNot(contains(',  👋')));
-      expect(find.byIcon(Icons.person_rounded), findsOneWidget);
+        final greeting = tester.widget<Text>(find.byType(Text).first).data ?? '';
+        final hour = DateTime.now().hour;
+        final expectedPrefix = hour >= 4 && hour < 12
+            ? 'Selamat Pagi'
+            : hour >= 12 && hour < 17
+            ? 'Selamat Siang'
+            : 'Selamat Malam';
+
+        expect(greeting, startsWith(expectedPrefix));
+        expect(greeting, isNot(contains(',')));
+        expect(greeting, isNot(contains('Adi')));
+        expect(find.byIcon(Icons.person_rounded), findsOneWidget);
       },
     );
 
