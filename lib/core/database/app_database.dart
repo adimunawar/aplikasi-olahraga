@@ -15,6 +15,16 @@ import 'models/exercise_entity.dart';
 import 'models/dynamic_program_entity.dart';
 import 'models/progression_decision_entity.dart';
 
+/// Thrown when a persisted database cannot be upgraded safely.
+class DatabaseMigrationException implements Exception {
+  const DatabaseMigrationException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'DatabaseMigrationException: $message';
+}
+
 /// AppDatabase: Single Source of Truth untuk Local Persistence (PRD Bagian 7 & 14).
 /// - Native (Android / iOS): SQLite melalui plugin `sqflite`.
 /// - Web: SQLite WebAssembly dengan penyimpanan persisten di IndexedDB.
@@ -39,6 +49,11 @@ class AppDatabase {
     if (_database != null) return _database!;
     try {
       _database = await _initDatabase();
+    } on DatabaseMigrationException {
+      // Never fall back to volatile storage when an upgrade fails. Doing so
+      // would make writes appear successful while the durable database remains
+      // on an older schema.
+      rethrow;
     } catch (e) {
       debugPrint(
         '[AppDatabase] Warning: SQLite initialization failed, using in-memory fallback: $e',
@@ -74,11 +89,20 @@ class AppDatabase {
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    if (oldVersion < 2) {
-      await _migrateToV2(db);
-    }
-    if (oldVersion < 3) {
-      await _migrateToV3(db);
+    try {
+      if (oldVersion < 2) {
+        await _migrateToV2(db);
+      }
+      if (oldVersion < 3) {
+        await _migrateToV3(db);
+      }
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(
+        DatabaseMigrationException(
+          'Failed to migrate local database from v$oldVersion to v$newVersion: $error',
+        ),
+        stackTrace,
+      );
     }
   }
 
