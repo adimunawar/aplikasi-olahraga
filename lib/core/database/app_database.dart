@@ -77,13 +77,24 @@ class AppDatabase {
       onUpgrade: _onUpgrade,
     );
 
-    // Pastikan kolom thumbnail_url selalu ada di SQLite bahkan jika onUpgrade tidak terpanggil (idempotent)
-    await _addColumnIfNotExists(
-      db,
-      table: DatabaseTables.exercises,
-      column: 'thumbnail_url',
-      definition: 'TEXT',
-    );
+    // Verify the schema even when the stored version is already current.
+    // A schema repair failure must not silently switch the app to volatile
+    // in-memory storage.
+    try {
+      await _addColumnIfNotExists(
+        db,
+        table: DatabaseTables.exercises,
+        column: 'thumbnail_url',
+        definition: 'TEXT',
+      );
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(
+        DatabaseMigrationException(
+          'Failed to verify local database schema: $error',
+        ),
+        stackTrace,
+      );
+    }
 
     return db;
   }
