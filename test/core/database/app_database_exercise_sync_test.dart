@@ -56,9 +56,7 @@ void main() {
         updatedAt: now,
       );
 
-      await AppDatabase.instance.insertExercises([
-        exercise(name: 'Push Up'),
-      ]);
+      await AppDatabase.instance.insertExercises([exercise(name: 'Push Up')]);
 
       final program = TrainingProgramEntity(
         id: 'generated_program_1',
@@ -69,10 +67,7 @@ void main() {
         createdAt: now,
         updatedAt: now,
       );
-      await database.insert(
-        'training_programs',
-        program.toMap(),
-      );
+      await database.insert('training_programs', program.toMap());
 
       final session = ProgramSessionEntity(
         id: 'generated_session_1',
