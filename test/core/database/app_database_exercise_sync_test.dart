@@ -147,7 +147,10 @@ void main() {
         whereArgs: ['custom_push_up'],
       );
       expect(storedCustomExercise.single['name_en'], 'Personal Push Up');
-      expect(storedCustomExercise.single['created_by_user_id'], 'another_local_user');
+      expect(
+        storedCustomExercise.single['created_by_user_id'],
+        'another_local_user',
+      );
     },
   );
 }
