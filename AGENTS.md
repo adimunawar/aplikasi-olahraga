@@ -65,28 +65,14 @@ Do not introduce an application/use-case class for a trivial one-line operation.
 
 The application currently uses Riverpod 2.x (flutter_riverpod 2.6.1) and includes StateNotifierProvider patterns. Follow the established provider lifecycle in touched features. Do not mix state-management styles in the same feature without a documented migration decision.
 
-### 3.3 Screen and class size (Mandatory Component Splitting)
+### 3.3 Screen and component boundaries
 
-- **Pure Composition Only:** Screen files (`*_screen.dart` / `*_page.dart`) MUST only handle high-level composition: `Scaffold`, `AppBar`, `ref.watch` on controllers, and arranging extracted sub-widgets.
-- **Strict Size Limits:** Screen files SHOULD NOT exceed 150–200 lines. If a screen is approaching this size, its sub-widgets, forms, lists, or headers MUST be extracted into separate files.
-- **STRICT PROHIBITION — No Inline/Private Sub-Widget Stacking:**
-  - AI agents and contributors MUST NOT define multiple private widget classes (e.g., `class _HeaderSection extends StatelessWidget`, `class _CardTile extends StatelessWidget`) within the same screen file.
-  - Every distinct visual section, custom card, bottom sheet, modal, list item, or action bar MUST live in its own dedicated file under `presentation/widgets/`.
-- **Mandatory Feature UI Structure:**
-  ```
-  features/<feature>/presentation/
-  ├── controllers/
-  │   └── <feature>_controller.dart
-  ├── screens/
-  │   └── <feature>_screen.dart       # High-level composition ONLY
-  └── widgets/
-      ├── <feature>_header.dart       # Dedicated widget file
-      ├── <feature>_card.dart         # Dedicated widget file
-      ├── <feature>_action_bar.dart   # Dedicated widget file
-      └── <feature>_widgets.dart      # Barrel file exporting all widgets in this folder
-  ```
-- **Avoid Monolithic Legacy Growth:** Do NOT add new responsibilities or inline widgets to large files such as `AppDatabase`, `WorkoutsScreen`, `PlansScreen`, or `WorkoutSessionScreen`. Always extract a cohesive component or service first.
-- **Rejection Criteria:** Any pull request or generated code containing a monolithic screen file that inlines multiple component widgets or exceeds the size limit MUST be rejected and split before completion.
+- Keep screens focused on page composition, navigation coordination, and connecting UI to state/controllers.
+- Extract a widget into its own file when it is reusable, independently complex, has meaningful state/behavior, or makes the parent screen difficult to understand.
+- Small, cohesive private widgets may remain in the same file when that improves locality and readability. Do not split every visual fragment into a separate file by default.
+- Treat files approaching roughly 200–300 lines as a review signal, not an automatic failure. Split when responsibilities, complexity, or change frequency justify it.
+- Avoid adding responsibilities to already complex legacy files such as `AppDatabase`, `WorkoutsScreen`, `PlansScreen`, or `WorkoutSessionScreen`; identify a cohesive extraction when modifying them.
+- Use the existing `presentation/widgets/` location for components that are substantial or shared within a feature. Barrel files are optional and should be added only when they improve imports and discoverability.
 
 ### 3.4 Import organization and barrel files
 
@@ -270,15 +256,13 @@ If a change touches Android/native configuration, build the affected Android var
 
 Do not weaken analyzer rules, delete/skip tests, suppress lints broadly, or change CI to make a failing change appear green. Any justified exception MUST be narrow, documented, and reviewed.
 
-### 11.1 Test directory structure (Mandatory 1:1 mirror with `lib/`)
+### 11.1 Test organization
 
-- All unit and widget tests under `test/` MUST mirror the exact feature and layer path of the source file under `lib/`:
-  - `lib/core/<subpath>/<file>.dart` → `test/core/<subpath>/<file>_test.dart`
-  - `lib/features/<feature>/domain/<subpath>/<file>.dart` → `test/features/<feature>/domain/<subpath>/<file>_test.dart`
-  - `lib/features/<feature>/data/<subpath>/<file>.dart` → `test/features/<feature>/data/<subpath>/<file>_test.dart`
-  - `lib/features/<feature>/presentation/{controllers,screens,widgets}/<file>.dart` → `test/features/<feature>/presentation/{controllers,screens,widgets}/<file>_test.dart`
-- Do NOT place unit or screen/flow tests directly at the root of `test/features/<feature>/` or invent separate top-level `unit/` / `widget/` buckets inside a feature test directory.
-- End-to-end integration tests MUST live under `integration_test/` at the repository root.
+- Keep tests discoverable and aligned with the feature or behavior they verify.
+- Prefer a source-aligned feature/layer path when it improves navigation, but exact 1:1 mirroring of `lib/` is not mandatory.
+- Use descriptive test names and keep shared fixtures/helpers in a clearly named test-support location when multiple suites need them.
+- Do not create empty folders or force tests into a layer solely to mirror production code.
+- End-to-end integration tests belong under `integration_test/` at the repository root.
 
 ## 12. Change and pull-request discipline
 
@@ -299,7 +283,7 @@ A change is complete only when:
 - Existing behavior and data are preserved unless intentionally changed.
 - Error, empty, loading, and offline states are handled where relevant.
 - Dark mode and light mode visual fidelity and contrast are confirmed.
-- UI screens adhere strictly to the modular component rule: high-level composition only (under 150–200 lines) with distinct sections, cards, and dialogs extracted into separate widget files in `widgets/`.
+- UI screens keep clear responsibilities; substantial or reusable components are extracted when doing so improves readability and maintainability.
 - Code follows the dependency and ownership rules above.
 - Mandatory test coverage and verification are completed: all new or modified features include unit, widget, and integration tests (where applicable), all bug fixes include regression tests. The pre-commit hook validates `dart format` and `flutter analyze` on staged files locally; full validation (`flutter analyze --no-pub --no-fatal-infos`, `flutter test --no-pub --coverage`) runs on GitHub Actions for every PR. Never declare any change complete until the relevant CI jobs have passed — do not rely solely on local check results.
 - No secrets or personal data are exposed.
