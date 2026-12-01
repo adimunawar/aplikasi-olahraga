@@ -30,30 +30,44 @@ void main() {
     await databaseDirectory.delete(recursive: true);
   });
 
-  test('upgrades v2 database to v3 without losing exercise data', () async {
+  test('failed migration is surfaced and can be retried without data loss',
+      () async {
     final databasePath = p.join(
       databaseDirectory.path,
       'home_bulking_coach.db',
     );
+
+    // Simulate a damaged v2 schema: the exercises table required by v3 is
+    // missing. The failed upgrade must not be hidden by the in-memory fallback.
     final legacyDatabase = await databaseFactory.openDatabase(
       databasePath,
-      options: OpenDatabaseOptions(
-        version: 2,
-        onCreate: (db, version) async {
-          await db.execute('''
-            CREATE TABLE exercises (
-              id TEXT PRIMARY KEY,
-              name_en TEXT NOT NULL
-            )
-          ''');
-          await db.insert('exercises', {
-            'id': 'push_up',
-            'name_en': 'Push Up',
-          });
-        },
-      ),
+      options: OpenDatabaseOptions(version: 2),
     );
     await legacyDatabase.close();
+
+    await expectLater(
+      AppDatabase.instance.database,
+      throwsA(isA<DatabaseMigrationException>()),
+    );
+
+    // The failed upgrade must leave the stored schema version unchanged.
+    final databaseAfterFailure = await databaseFactory.openDatabase(
+      databasePath,
+    );
+    expect(await databaseAfterFailure.getVersion(), 2);
+
+    // Repair the missing legacy table, then retry the same upgrade.
+    await databaseAfterFailure.execute('''
+      CREATE TABLE exercises (
+        id TEXT PRIMARY KEY,
+        name_en TEXT NOT NULL
+      )
+    ''');
+    await databaseAfterFailure.insert('exercises', {
+      'id': 'push_up',
+      'name_en': 'Push Up',
+    });
+    await databaseAfterFailure.close();
 
     final database = await AppDatabase.instance.database;
 
