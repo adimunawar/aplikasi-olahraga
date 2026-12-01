@@ -654,9 +654,7 @@ class AppDatabase {
     final rows = await db.query(
       DatabaseTables.workoutSessions,
       columns: ['program_day_id'],
-      where: programId != null
-          ? 'program_id = ? AND status = ?'
-          : 'status = ?',
+      where: programId != null ? 'program_id = ? AND status = ?' : 'status = ?',
       whereArgs: programId != null
           ? [programId, WorkoutSessionStatus.completed.toDbString()]
           : [WorkoutSessionStatus.completed.toDbString()],
