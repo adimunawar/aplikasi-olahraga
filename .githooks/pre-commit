@@ -3,11 +3,13 @@ set -euo pipefail
 
 echo "Running Dart format check on staged Dart files..."
 
-# Read staged paths as a NUL-delimited Bash array to preserve spaces and
-# special characters, then pass all files to one formatter invocation.
-mapfile -d '' staged_dart_files < <(
-  git diff --cached --name-only --diff-filter=ACMR -z -- '*.dart'
-)
+# Read NUL-delimited paths into an array. This preserves spaces and special
+# characters while remaining compatible with older Bash versions (including
+# the system Bash shipped with macOS).
+staged_dart_files=()
+while IFS= read -r -d '' file; do
+  staged_dart_files+=("$file")
+done < <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.dart')
 
 if (("${#staged_dart_files[@]}" == 0)); then
   echo "No staged Dart files; skipping Dart checks."
