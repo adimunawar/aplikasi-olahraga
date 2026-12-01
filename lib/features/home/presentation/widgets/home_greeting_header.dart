@@ -25,13 +25,15 @@ class HomeGreetingHeader extends StatelessWidget {
 
   String _getGreetingText(Translations t) {
     final hour = DateTime.now().hour;
-    if (hour >= 4 && hour < 12) {
-      return t.home.greeting.goodMorning(name: userName);
-    } else if (hour >= 12 && hour < 17) {
-      return t.home.greeting.goodAfternoon(name: userName);
-    } else {
-      return t.home.greeting.goodEvening(name: userName);
-    }
+    final name = userName.trim();
+    final greeting = hour >= 4 && hour < 12
+        ? t.home.greeting.goodMorning(name: name)
+        : hour >= 12 && hour < 17
+        ? t.home.greeting.goodAfternoon(name: name)
+        : t.home.greeting.goodEvening(name: name);
+
+    // Keep the greeting natural when the user has not entered a name yet.
+    return name.isEmpty ? greeting.replaceFirst(',  👋', ' 👋') : greeting;
   }
 
   @override
