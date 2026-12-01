@@ -1132,10 +1132,18 @@ class AppDatabase {
 
     await db.transaction((txn) async {
       for (final exercise in exercises) {
+        if (exercise.id.trim().isEmpty) {
+          throw ArgumentError.value(
+            exercise.id,
+            'exercise.id',
+            'Exercise ID must not be empty.',
+          );
+        }
+
         final values = exercise.toMap();
         final existing = await txn.query(
           DatabaseTables.exercises,
-          columns: ['id'],
+          columns: ['id', 'is_custom', 'created_by_user_id'],
           where: 'id = ?',
           whereArgs: [exercise.id],
           limit: 1,
@@ -1143,18 +1151,33 @@ class AppDatabase {
 
         if (existing.isEmpty) {
           await txn.insert(DatabaseTables.exercises, values);
-        } else {
-          // Do not use ConflictAlgorithm.replace here. SQLite implements
-          // REPLACE as DELETE + INSERT, which can trigger ON DELETE CASCADE
-          // and erase program_exercises/progression_decisions that reference
-          // this stable exercise ID during a normal catalog refresh.
-          await txn.update(
-            DatabaseTables.exercises,
-            values,
-            where: 'id = ?',
-            whereArgs: [exercise.id],
-          );
+          continue;
         }
+
+        final existingExercise = existing.single;
+        final isOwnedCustomExercise = existingExercise['is_custom'] == 1;
+        final existingOwnerId =
+            existingExercise['created_by_user_id'] as String?;
+        final ownerMismatch =
+            existingOwnerId != null &&
+            existingOwnerId != exercise.createdByUserId;
+
+        // A remote catalog refresh must never overwrite a user-owned
+        // exercise that happens to share the same stable ID.
+        if (isOwnedCustomExercise && (!exercise.isCustom || ownerMismatch)) {
+          continue;
+        }
+
+        // Do not use ConflictAlgorithm.replace here. SQLite implements
+        // REPLACE as DELETE + INSERT, which can trigger ON DELETE CASCADE
+        // and erase program_exercises/progression_decisions that reference
+        // this stable exercise ID during a normal catalog refresh.
+        await txn.update(
+          DatabaseTables.exercises,
+          values,
+          where: 'id = ?',
+          whereArgs: [exercise.id],
+        );
       }
     });
   }
