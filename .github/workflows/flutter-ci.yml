@@ -6,8 +6,8 @@ on:
       - develop
       - staging
       - main
-  # Develop is validated on PR; staging and main pushes reuse successful PR validation.
-  # Main pushes skip Analyze and Test because PR validation already ran.
+  # PRs to develop/staging/main run quality checks. Staging pushes skip duplicate
+  # Analyze/Test jobs and run the Web build/deploy job; main follows release flow.
   push:
     # Validate development and feature branches. Staging also triggers the
     # Flutter Web build/deploy job below. Production main is updated by release flow.
