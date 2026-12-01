@@ -15,6 +15,16 @@ import 'models/exercise_entity.dart';
 import 'models/dynamic_program_entity.dart';
 import 'models/progression_decision_entity.dart';
 
+/// Thrown when a persisted database cannot be upgraded safely.
+class DatabaseMigrationException implements Exception {
+  const DatabaseMigrationException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'DatabaseMigrationException: $message';
+}
+
 /// AppDatabase: Single Source of Truth untuk Local Persistence (PRD Bagian 7 & 14).
 /// - Native (Android / iOS): SQLite melalui plugin `sqflite`.
 /// - Web: SQLite WebAssembly dengan penyimpanan persisten di IndexedDB.
@@ -39,6 +49,11 @@ class AppDatabase {
     if (_database != null) return _database!;
     try {
       _database = await _initDatabase();
+    } on DatabaseMigrationException {
+      // Never fall back to volatile storage when an upgrade fails. Doing so
+      // would make writes appear successful while the durable database remains
+      // on an older schema.
+      rethrow;
     } catch (e) {
       debugPrint(
         '[AppDatabase] Warning: SQLite initialization failed, using in-memory fallback: $e',
@@ -62,23 +77,43 @@ class AppDatabase {
       onUpgrade: _onUpgrade,
     );
 
-    // Pastikan kolom thumbnail_url selalu ada di SQLite bahkan jika onUpgrade tidak terpanggil (idempotent)
-    await _addColumnIfNotExists(
-      db,
-      table: DatabaseTables.exercises,
-      column: 'thumbnail_url',
-      definition: 'TEXT',
-    );
+    // Verify the schema even when the stored version is already current.
+    // A schema repair failure must not silently switch the app to volatile
+    // in-memory storage.
+    try {
+      await _addColumnIfNotExists(
+        db,
+        table: DatabaseTables.exercises,
+        column: 'thumbnail_url',
+        definition: 'TEXT',
+      );
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(
+        DatabaseMigrationException(
+          'Failed to verify local database schema: $error',
+        ),
+        stackTrace,
+      );
+    }
 
     return db;
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    if (oldVersion < 2) {
-      await _migrateToV2(db);
-    }
-    if (oldVersion < 3) {
-      await _migrateToV3(db);
+    try {
+      if (oldVersion < 2) {
+        await _migrateToV2(db);
+      }
+      if (oldVersion < 3) {
+        await _migrateToV3(db);
+      }
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(
+        DatabaseMigrationException(
+          'Failed to migrate local database from v$oldVersion to v$newVersion: $error',
+        ),
+        stackTrace,
+      );
     }
   }
 
@@ -204,14 +239,10 @@ class AppDatabase {
     required String column,
     required String definition,
   }) async {
-    try {
-      final info = await db.rawQuery('PRAGMA table_info($table)');
-      final columnExists = info.any((row) => row['name'] == column);
-      if (!columnExists) {
-        await db.execute('ALTER TABLE $table ADD COLUMN $column $definition');
-      }
-    } catch (e) {
-      debugPrint('[AppDatabase] Error adding column $column to $table: $e');
+    final info = await db.rawQuery('PRAGMA table_info($table)');
+    final columnExists = info.any((row) => row['name'] == column);
+    if (!columnExists) {
+      await db.execute('ALTER TABLE $table ADD COLUMN $column $definition');
     }
   }
 
@@ -620,24 +651,18 @@ class AppDatabase {
       return completedDays;
     }
 
-    await database;
-
-    try {
-      final rows = await db.query(
-        DatabaseTables.workoutSessions,
-        columns: ['program_day_id'],
-        where: programId != null
-            ? 'program_id = ? AND status = ?'
-            : 'status = ?',
-        whereArgs: programId != null
-            ? [programId, WorkoutSessionStatus.completed.toDbString()]
-            : [WorkoutSessionStatus.completed.toDbString()],
-      );
-      for (final r in rows) {
-        final dayId = (r['program_day_id'] as num?)?.toInt();
-        if (dayId != null) completedDays.add(dayId);
-      }
-    } catch (_) {}
+    final rows = await db.query(
+      DatabaseTables.workoutSessions,
+      columns: ['program_day_id'],
+      where: programId != null ? 'program_id = ? AND status = ?' : 'status = ?',
+      whereArgs: programId != null
+          ? [programId, WorkoutSessionStatus.completed.toDbString()]
+          : [WorkoutSessionStatus.completed.toDbString()],
+    );
+    for (final r in rows) {
+      final dayId = (r['program_day_id'] as num?)?.toInt();
+      if (dayId != null) completedDays.add(dayId);
+    }
 
     return completedDays;
   }
