@@ -30,8 +30,9 @@ void main() {
     await databaseDirectory.delete(recursive: true);
   });
 
-  test('failed migration is surfaced and can be retried without data loss',
-      () async {
+  test(
+    'failed migration is surfaced and can be retried without data loss',
+    () async {
     final databasePath = p.join(
       databaseDirectory.path,
       'home_bulking_coach.db',
@@ -83,6 +84,7 @@ void main() {
     final exercises = await database.query('exercises');
     expect(exercises, hasLength(1));
     expect(exercises.single['id'], 'push_up');
-    expect(exercises.single['name_en'], 'Push Up');
-  });
+      expect(exercises.single['name_en'], 'Push Up');
+    },
+  );
 }
