@@ -29,10 +29,13 @@ void main() {
     await databaseDirectory.delete(recursive: true);
   });
 
-  test('clearAllLocalData resets guest data without recreating the root user', () async {
-    final appDatabase = AppDatabase.instance;
-    final database = await appDatabase.database;
-    expect(database, isNotNull);
+  test(
+    'clearAllLocalData resets guest data without recreating the root user',
+    () async {
+      final appDatabase = AppDatabase.instance;
+      final database = await appDatabase.database;
+      expect(database, isNotNull);
+      final db = database!;
 
     final now = DateTime.utc(2026, 12, 1);
     final profile = await appDatabase.getUserProfile();
@@ -57,15 +60,15 @@ void main() {
 
     await appDatabase.clearAllLocalData();
 
-    final users = await database!.query(
+    final users = await db.query(
       'users',
       where: 'id = ?',
       whereArgs: ['default_user'],
     );
-    final profiles = await database.query('user_profiles');
-    final settings = await database.query('user_settings');
-    final programs = await database.query('training_programs');
-    final exercises = await database.query('exercises');
+    final profiles = await db.query('user_profiles');
+    final settings = await db.query('user_settings');
+    final programs = await db.query('training_programs');
+    final exercises = await db.query('exercises');
 
     expect(users, hasLength(1));
     expect(profiles, hasLength(1));
@@ -73,6 +76,7 @@ void main() {
     expect(settings, hasLength(1));
     expect(programs, isEmpty);
     expect(exercises, hasLength(1));
-    expect(exercises.single['id'], 'test_push_up');
-  });
+      expect(exercises.single['id'], 'test_push_up');
+    },
+  );
 }
