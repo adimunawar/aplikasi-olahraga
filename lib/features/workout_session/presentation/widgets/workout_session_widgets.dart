@@ -8,5 +8,7 @@ export 'set_completion_rir_sheet.dart';
 export 'workout_complete_celebration.dart';
 export 'workout_completed_badge.dart';
 export 'workout_options_sheet.dart';
+export 'workout_session_app_bar.dart';
+export 'workout_session_bottom_bar.dart';
 export 'workout_session_empty_state.dart';
 export 'workout_session_overlay.dart';

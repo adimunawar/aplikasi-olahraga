@@ -640,7 +640,7 @@ class DynamicProgramGenerator {
         minReps: adjustedMinReps,
         maxReps: adjustedMaxReps,
         targetRir: phase.targetRir,
-        restSeconds: phase.restSeconds,
+        restSeconds: _resolveRestSeconds(phase, bp, ex),
       );
 
       exerciseItems.add(
@@ -653,6 +653,21 @@ class DynamicProgramGenerator {
       session: sessionEntity,
       exercises: exerciseItems,
     );
+  }
+
+  int _resolveRestSeconds(
+    _WeekPhase phase,
+    _ExerciseBlueprint bp,
+    Exercise ex,
+  ) {
+    if (bp.stage == 'warmup' || bp.stage == 'cooldown') {
+      return 30;
+    }
+    if (ex.trackingType == TrackingType.duration ||
+        bp.targetDurationSeconds != null) {
+      return (phase.restSeconds - 15).clamp(30, 90);
+    }
+    return phase.restSeconds;
   }
 }
 

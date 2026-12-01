@@ -4,15 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-
 import 'package:workout_app/core/router/app_router.dart';
-import 'package:workout_app/core/theme/app_colors.dart';
-import 'package:workout_app/core/theme/app_typography.dart';
-import 'package:workout_app/core/widgets/app_button.dart';
 import 'package:workout_app/core/widgets/app_snack_bar.dart';
 import 'package:workout_app/features/exercises/domain/extensions/localized_string_extension.dart';
 import 'package:workout_app/features/exercises/domain/models/exercise.dart';
-import 'package:workout_app/features/profile/presentation/controllers/profile_controller.dart';
 import 'package:workout_app/features/program/domain/models/program_day.dart';
 import 'package:workout_app/features/workout_session/domain/models/exercise_prescription.dart';
 import 'package:workout_app/features/workout_session/domain/services/workout_prescription_resolver.dart';
@@ -237,76 +232,34 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen>
     controller.clearError();
     if (!currentState.isSessionReady) return;
 
-    final state = ref.read(workoutSessionControllerProvider);
-    final currentExercise = _getCurrentExercise(state.currentExerciseIndex);
+    final currentExercise = _getCurrentExercise(
+      currentState.currentExerciseIndex,
+    );
     final prescription = _resolver.forExercise(currentExercise.id);
     final isDuration =
         currentExercise.trackingType == TrackingType.duration ||
         prescription.isDuration;
 
-    SetCompletionRirSheet.show(
-      context: context,
-      setNumber: state.currentSet,
-      totalSets: state.totalSetsPerExercise,
-      exerciseName: _exerciseName(currentExercise),
-      targetReps: prescription.maxReps,
-      restSeconds: prescription.restSeconds,
-      isDuration: isDuration,
-      targetDurationSeconds: prescription.targetDurationSeconds,
-      initialValue: actualValue,
-      onConfirm:
-          ({
-            actualReps,
-            durationSeconds,
-            required rir,
-            required formScore,
-          }) async {
-            final saved = await controller.recordSetPerformance(
-              exerciseId: currentExercise.id,
-              setNumber: state.currentSet,
-              actualReps: isDuration ? null : actualReps,
-              targetReps: isDuration ? null : prescription.maxReps,
-              durationSeconds: isDuration ? durationSeconds : null,
-              rir: rir,
-              formScore: formScore,
-            );
-            if (!mounted) return;
-
-            if (!saved) {
-              AppSnackBar.showError(context, t.workoutSession.saveSetFailed);
-              return;
-            }
-
-            final isFinished = controller.nextPressed(
-              totalExercises: _totalExercises,
-            );
-
-            if (isFinished) {
-              _timer?.cancel();
-              _openSummaryScreen();
-            } else {
-              controller.startRest();
-            }
-          },
+    final outcome = await controller.completeSetAndAdvance(
+      exerciseId: currentExercise.id,
+      setNumber: currentState.currentSet,
+      actualReps: isDuration ? null : actualValue,
+      targetReps: isDuration ? null : prescription.maxReps,
+      durationSeconds: isDuration ? actualValue : null,
+      rir: 2,
+      formScore: 2.0,
+      totalExercises: _totalExercises,
     );
-  }
+    if (!mounted) return;
 
-  Future<String> _loadSummaryUserName() async {
-    try {
-      final profile = await ref
-          .read(userProfileRepositoryProvider)
-          .getUserProfile();
-      final displayName = profile.displayName.trim();
-      return displayName.isNotEmpty ? displayName : 'athlete';
-    } catch (_, stackTrace) {
-      // Profile data is optional for a completed workout; keep the summary
-      // available with a generic greeting when the profile cannot be loaded.
-      debugPrintStack(
-        label:
-            '[WorkoutSessionScreen] Profile unavailable for summary greeting',
-        stackTrace: stackTrace,
-      );
-      return 'athlete';
+    switch (outcome) {
+      case SetCompletionOutcome.saveFailed:
+        AppSnackBar.showError(context, t.workoutSession.saveSetFailed);
+      case SetCompletionOutcome.workoutFinished:
+        _timer?.cancel();
+        _openSummaryScreen();
+      case SetCompletionOutcome.restStarted:
+        break;
     }
   }
 
@@ -350,10 +303,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen>
 
       // Profile is presentation-only. Bound the optional local/cloud lookup
       // so it cannot hold the user on a completed workout indefinitely.
-      final userName = await _loadSummaryUserName().timeout(
-        const Duration(seconds: 2),
-        onTimeout: () => 'athlete',
-      );
+      final userName = await controller.loadSummaryUserName();
       if (!mounted) return;
 
       final exercisesCount = isEndingEarly
@@ -419,7 +369,6 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen>
       return WorkoutSessionEmptyState(programTitle: _programTitle);
     }
 
-    final t = Translations.of(context);
     final sessionState = ref.watch(workoutSessionControllerProvider);
     final isFinishingSession = sessionState.isSaving || _isFinishingSession;
     final sessionController = ref.read(
@@ -468,40 +417,14 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen>
     return PopScope<Object?>(
       canPop: !isFinishingSession,
       child: Scaffold(
-        backgroundColor: AppColors.surface,
-        appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          elevation: 0,
-          centerTitle: true,
-          leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back_rounded,
-              color: AppColors.darkCharcoal,
-              size: 24,
-            ),
-            onPressed: isFinishingSession ? null : () => context.pop(),
-          ),
-          title: Text(
-            t.workoutSession.exerciseProgress(
-              current: sessionState.currentExerciseIndex + 1,
-              total: _totalExercises,
-            ),
-            style: AppTypography.labelLarge.copyWith(
-              color: AppColors.darkCharcoal,
-              fontWeight: FontWeight.w800,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-          actions: [
-            IconButton(
-              icon: const Icon(
-                Icons.more_horiz_rounded,
-                color: AppColors.darkCharcoal,
-                size: 26,
-              ),
-              onPressed: canShowOptions ? _showOptionsSheet : null,
-            ),
-          ],
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        appBar: WorkoutSessionAppBar(
+          currentExerciseIndex: sessionState.currentExerciseIndex,
+          totalExercises: _totalExercises,
+          isFinishingSession: isFinishingSession,
+          canShowOptions: canShowOptions,
+          onBackPressed: () => context.pop(),
+          onOptionsPressed: _showOptionsSheet,
         ),
         body: Stack(
           children: [
@@ -540,80 +463,15 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen>
               ),
           ],
         ),
-        bottomNavigationBar: sessionState.completionError != null
-            ? _buildFinishFailureActions(sessionState)
-            : SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
-                  child: AppButton.primary(
-                    text: t.workoutSession.completeSet,
-                    icon: Icons.check_rounded,
-                    isLoading: isFinishingSession,
-                    onPressed: canCompleteSet
-                        ? () => _onNextPressed(
-                            _currentSetValue == 0
-                                ? targetValue
-                                : _currentSetValue,
-                          )
-                        : null,
-                  ),
-                ),
-              ),
-      ),
-    );
-  }
-
-  Widget _buildFinishFailureActions(WorkoutSessionState sessionState) {
-    final t = Translations.of(context);
-
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.warningSurface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: AppColors.error.withValues(alpha: 0.25),
-                ),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.error_outline_rounded,
-                    color: AppColors.error,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      t.workoutSession.finishSessionFailed,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.darkCharcoal,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            AppButton.primary(
-              text: t.workoutSession.retry,
-              isLoading: sessionState.isSaving || _isFinishingSession,
-              onPressed: sessionState.isSaving || _isFinishingSession
-                  ? null
-                  : () => _openSummaryScreen(
-                      isEndingEarly: _pendingFinishIsEndingEarly,
-                    ),
-            ),
-          ],
+        bottomNavigationBar: WorkoutSessionBottomBar(
+          hasCompletionError: sessionState.completionError != null,
+          isFinishingSession: isFinishingSession,
+          canCompleteSet: canCompleteSet,
+          onCompleteSet: () => _onNextPressed(
+            _currentSetValue == 0 ? targetValue : _currentSetValue,
+          ),
+          onRetryFinish: () =>
+              _openSummaryScreen(isEndingEarly: _pendingFinishIsEndingEarly),
         ),
       ),
     );
