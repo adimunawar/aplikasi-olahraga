@@ -6,13 +6,26 @@ on:
       - develop
       - staging
       - main
-  # Develop is validated on PR; staging pushes build and deploy Web.
+  # Develop is validated on PR; staging and main pushes reuse successful PR validation.
   # Main pushes skip Analyze and Test because PR validation already ran.
   push:
     branches:
+      - 'chore/**'
+      - 'fix/**'
+      - 'feat/**'
+      - 'refactor/**'
+      - 'docs/**'
+      - 'test/**'
+      - '**'
+    exclude:
       - main
       - staging
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch or tag to validate (defaults to repository default branch)'
+        type: string
+        required: false
 
 permissions:
   contents: read
