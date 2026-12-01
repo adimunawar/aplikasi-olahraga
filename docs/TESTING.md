@@ -29,6 +29,8 @@ It pins Flutter 3.50.0 and runs:
 
 Pull requests targeting develop, staging, and main run these quality jobs. A successful run on another branch is not implied until a qualifying workflow run exists.
 
+The workflow can also be started manually from the GitHub Actions tab. Select the Flutter CI workflow, click **Run workflow**, and choose the branch from the branch selector. The workflow checks out the selected branch; a separate ref input is not required.
+
 The repository currently uploads coverage but does not define a minimum percentage threshold. Do not claim a coverage gate exists.
 
 ## 3. Test pyramid
