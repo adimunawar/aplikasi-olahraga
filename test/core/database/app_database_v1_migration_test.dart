@@ -242,9 +242,7 @@ void main() {
     );
 
     final progressionCount = Sqflite.firstIntValue(
-      await database.rawQuery(
-        'SELECT COUNT(*) FROM exercise_progressions',
-      ),
+      await database.rawQuery('SELECT COUNT(*) FROM exercise_progressions'),
     );
     expect(progressionCount, 9);
 
