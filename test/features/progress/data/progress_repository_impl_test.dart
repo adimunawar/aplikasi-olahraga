@@ -105,7 +105,10 @@ class FakeAppDatabase extends Fake implements AppDatabase {
   @override
   Future<List<ProgressionDecisionEntity>> getRecentProgressionMilestones({
     int limit = 5,
-  }) async => [];
+  }) async {
+    if (shouldThrow) throw Exception('Database error');
+    return [];
+  }
 
   @override
   Future<void> recordBodyWeight(double weightKg) async {
@@ -192,24 +195,15 @@ void main() {
       expect(fakeRemote.remoteRecordedWeight, 72.5);
     });
 
-    test(
-      'handles local database exceptions gracefully without crashing',
-      () async {
-        fakeDb.shouldThrow = true;
+    test('propagates local database failures instead of returning empty data', () async {
+      fakeDb.shouldThrow = true;
 
-        final metrics = await repository.getMetrics();
-        expect(metrics.workoutCount, 0);
-        expect(metrics.totalMinutes, 0);
-
-        final history = await repository.getWeightHistory();
-        expect(history, isEmpty);
-
-        final workouts = await repository.getRecentWorkouts();
-        expect(workouts, isEmpty);
-
-        final activity = await repository.getWeeklyActivity();
-        expect(activity, isEmpty);
-      },
-    );
+      expect(repository.getMetrics(), throwsA(isA<Exception>()));
+      expect(repository.getWeightHistory(), throwsA(isA<Exception>()));
+      expect(repository.getRecentWorkouts(), throwsA(isA<Exception>()));
+      expect(repository.getWeeklyActivity(), throwsA(isA<Exception>()));
+      expect(repository.getMovementVolume(), throwsA(isA<Exception>()));
+      expect(repository.getProgressionMilestones(), throwsA(isA<Exception>()));
+    });
   });
 }
