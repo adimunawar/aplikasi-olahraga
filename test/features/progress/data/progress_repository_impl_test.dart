@@ -169,13 +169,16 @@ void main() {
       },
     );
 
-    test('getRecentWorkouts returns empty when no local sessions exist', () async {
-      fakeDb.recentSessions = [];
+    test(
+      'getRecentWorkouts returns empty when no local sessions exist',
+      () async {
+        fakeDb.recentSessions = [];
 
-      final workouts = await repository.getRecentWorkouts();
+        final workouts = await repository.getRecentWorkouts();
 
-      expect(workouts, isEmpty);
-    });
+        expect(workouts, isEmpty);
+      },
+    );
 
     test('getRecentWorkouts maps workout session entity correctly', () async {
       final workouts = await repository.getRecentWorkouts();
@@ -203,15 +206,33 @@ void main() {
       expect(fakeRemote.remoteRecordedWeight, 72.5);
     });
 
-    test('propagates local database failures instead of returning empty data', () async {
-      fakeDb.shouldThrow = true;
+    test(
+      'propagates local database failures instead of returning empty data',
+      () async {
+        fakeDb.shouldThrow = true;
 
-      await expectLater(repository.getMetrics(), throwsA(isA<Exception>()));
-      await expectLater(repository.getWeightHistory(), throwsA(isA<Exception>()));
-      await expectLater(repository.getRecentWorkouts(), throwsA(isA<Exception>()));
-      await expectLater(repository.getWeeklyActivity(), throwsA(isA<Exception>()));
-      await expectLater(repository.getMovementVolume(), throwsA(isA<Exception>()));
-      await expectLater(repository.getProgressionMilestones(), throwsA(isA<Exception>()));
-    });
+        await expectLater(repository.getMetrics(), throwsA(isA<Exception>()));
+        await expectLater(
+          repository.getWeightHistory(),
+          throwsA(isA<Exception>()),
+        );
+        await expectLater(
+          repository.getRecentWorkouts(),
+          throwsA(isA<Exception>()),
+        );
+        await expectLater(
+          repository.getWeeklyActivity(),
+          throwsA(isA<Exception>()),
+        );
+        await expectLater(
+          repository.getMovementVolume(),
+          throwsA(isA<Exception>()),
+        );
+        await expectLater(
+          repository.getProgressionMilestones(),
+          throwsA(isA<Exception>()),
+        );
+      },
+    );
   });
 }

@@ -29,9 +29,7 @@ class ProgressRepositoryImpl implements ProgressRepository {
     final streak = await localDatabase.getCurrentStreak();
     final thisWeek = await localDatabase.getThisWeekCompletedCount();
     final profile = await localDatabase.getUserProfile();
-    final sessions = await localDatabase.getRecentWorkoutSessions(
-      limit: 10000,
-    );
+    final sessions = await localDatabase.getRecentWorkoutSessions(limit: 10000);
     final totalMinutes =
         sessions
             .where((session) => session.status.name == 'completed')

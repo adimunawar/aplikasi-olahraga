@@ -166,7 +166,9 @@ class ProgressController extends StateNotifier<ProgressState> {
       // Reload setelah pencatatan berhasil
       await loadProgress();
     } catch (_) {
-      state = state.copyWith(errorMessage: 'Gagal mencatat berat badan. Silakan coba lagi.');
+      state = state.copyWith(
+        errorMessage: 'Gagal mencatat berat badan. Silakan coba lagi.',
+      );
     }
   }
 }
