@@ -198,12 +198,12 @@ void main() {
     test('propagates local database failures instead of returning empty data', () async {
       fakeDb.shouldThrow = true;
 
-      expect(repository.getMetrics(), throwsA(isA<Exception>()));
-      expect(repository.getWeightHistory(), throwsA(isA<Exception>()));
-      expect(repository.getRecentWorkouts(), throwsA(isA<Exception>()));
-      expect(repository.getWeeklyActivity(), throwsA(isA<Exception>()));
-      expect(repository.getMovementVolume(), throwsA(isA<Exception>()));
-      expect(repository.getProgressionMilestones(), throwsA(isA<Exception>()));
+      await expectLater(repository.getMetrics(), throwsA(isA<Exception>()));
+      await expectLater(repository.getWeightHistory(), throwsA(isA<Exception>()));
+      await expectLater(repository.getRecentWorkouts(), throwsA(isA<Exception>()));
+      await expectLater(repository.getWeeklyActivity(), throwsA(isA<Exception>()));
+      await expectLater(repository.getMovementVolume(), throwsA(isA<Exception>()));
+      await expectLater(repository.getProgressionMilestones(), throwsA(isA<Exception>()));
     });
   });
 }
