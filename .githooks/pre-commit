@@ -3,19 +3,14 @@ set -eu
 
 echo "Running Dart format check on staged Dart files..."
 
-# Use NUL-delimited paths so spaces and special characters are handled safely.
-STAGED_DART_FILES=$(git diff --cached --name-only --diff-filter=ACMR -z -- '*.dart')
-
-if [ -z "$STAGED_DART_FILES" ]; then
-  echo "No staged Dart files; skipping Dart checks."
-  exit 0
-fi
-
-printf '%s' "$STAGED_DART_FILES" | xargs -0 -r dart format --output=none --set-exit-if-changed
+# Keep paths NUL-delimited so spaces and special characters are handled safely.
+git diff --cached --name-only --diff-filter=ACMR -z -- '*.dart' |
+  xargs -0 -r dart format --output=none --set-exit-if-changed
 
 echo "Dart format check passed."
 echo "Running Flutter analyze on staged Dart files..."
 
-printf '%s' "$STAGED_DART_FILES" | xargs -0 -r flutter analyze --no-pub
+git diff --cached --name-only --diff-filter=ACMR -z -- '*.dart' |
+  xargs -0 -r flutter analyze --no-pub
 
 echo "Flutter analyze passed."
