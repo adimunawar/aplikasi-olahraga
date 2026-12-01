@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../i18n/strings.g.dart';
 
@@ -12,6 +11,7 @@ class NextRestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final minutes = (restSeconds ~/ 60).toString().padLeft(2, '0');
     final seconds = (restSeconds % 60).toString().padLeft(2, '0');
 
@@ -19,23 +19,23 @@ class NextRestCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.neutral50,
+        color: colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.access_time_rounded,
             size: 18,
-            color: AppColors.neutral600,
+            color: colorScheme.onSurfaceVariant,
           ),
           const SizedBox(width: 9),
           Expanded(
             child: Text(
               Translations.of(context).workoutSession.nextRest,
               style: AppTypography.labelLarge.copyWith(
-                color: AppColors.darkCharcoal,
+                color: colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -43,7 +43,7 @@ class NextRestCard extends StatelessWidget {
           Text(
             '$minutes:$seconds',
             style: AppTypography.labelLarge.copyWith(
-              color: AppColors.darkCharcoal,
+              color: colorScheme.onSurface,
               fontWeight: FontWeight.w800,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),

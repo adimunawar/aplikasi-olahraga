@@ -372,6 +372,12 @@ class Translations$workoutSession$id {
   /// id: 'Simpan & Mulai Istirahat'
   String get saveAndStartRest => 'Simpan & Mulai Istirahat';
 
+  /// id: 'Kualitas Teknik (Form Score)'
+  String get formQualityTitle => 'Kualitas Teknik (Form Score)';
+
+  /// id: 'Seberapa baik teknik kamu selama set ini?'
+  String get formQualityQuestion => 'Seberapa baik teknik kamu selama set ini?';
+
   /// id: '$seconds dtk'
   String restSecondsValue({required Object seconds}) => '${seconds} dtk';
 
@@ -3037,6 +3043,9 @@ extension on Translations {
       'workoutSession.rirBadgeModerate' => 'Sedang',
       'workoutSession.rirBadgeEasy' => 'Ringan',
       'workoutSession.saveAndStartRest' => 'Simpan & Mulai Istirahat',
+      'workoutSession.formQualityTitle' => 'Kualitas Teknik (Form Score)',
+      'workoutSession.formQualityQuestion' =>
+        'Seberapa baik teknik kamu selama set ini?',
       'workoutSession.restSecondsValue' => ({
         required Object seconds,
       }) => '${seconds} dtk',

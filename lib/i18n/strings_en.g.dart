@@ -358,6 +358,11 @@ class _Translations$workoutSession$en extends Translations$workoutSession$id {
   @override
   String get saveAndStartRest => 'Save & Start Rest';
   @override
+  String get formQualityTitle => 'Form Quality (Form Score)';
+  @override
+  String get formQualityQuestion =>
+      'How good was your technique during this set?';
+  @override
   String restSecondsValue({required Object seconds}) => '${seconds} s';
   @override
   String durationMinutesValue({required Object value}) => '${value} min';
@@ -2938,6 +2943,9 @@ extension on TranslationsEn {
       'workoutSession.rirBadgeModerate' => 'Moderate',
       'workoutSession.rirBadgeEasy' => 'Easy',
       'workoutSession.saveAndStartRest' => 'Save & Start Rest',
+      'workoutSession.formQualityTitle' => 'Form Quality (Form Score)',
+      'workoutSession.formQualityQuestion' =>
+        'How good was your technique during this set?',
       'workoutSession.restSecondsValue' => ({
         required Object seconds,
       }) => '${seconds} s',

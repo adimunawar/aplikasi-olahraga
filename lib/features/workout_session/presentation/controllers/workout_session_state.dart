@@ -3,6 +3,9 @@ import '../../domain/models/workout_session_result.dart';
 /// Current presentation phase for the workout session.
 enum WorkoutSessionPhase { active, resting }
 
+/// Outcome of recording a completed set and advancing session progression.
+enum SetCompletionOutcome { saveFailed, restStarted, workoutFinished }
+
 /// Immutable State untuk Sesi Latihan Aktif (Presentation Layer)
 class WorkoutSessionState {
   final WorkoutSessionPhase phase;
