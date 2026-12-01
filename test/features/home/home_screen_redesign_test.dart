@@ -39,6 +39,21 @@ void main() {
       expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
     });
 
+    testWidgets('HomeGreetingHeader does not invent a name when profile is blank', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createLocalizedTestWidget(
+          const HomeGreetingHeader(userName: '', hasUnreadNotification: false),
+        ),
+      );
+
+      final greeting = tester.widget<Text>(find.byType(Text).first).data ?? '';
+      expect(greeting, isNot(contains('Adi')));
+      expect(greeting, isNot(contains(',  👋')));
+      expect(find.byIcon(Icons.person_rounded), findsOneWidget);
+    });
+
     testWidgets(
       'GoalProgressCard renders target, current weight, and timeline',
       (tester) async {
