@@ -78,6 +78,11 @@ jobs:
           cache: true
           pub-cache: true
 
+      - name: Install system SQLite
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libsqlite3-dev
+
       - name: Install dependencies
         run: flutter pub get --enforce-lockfile
 
