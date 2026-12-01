@@ -1,16 +1,22 @@
-#!/bin/sh
-set -eu
+#!/usr/bin/env bash
+set -euo pipefail
 
 echo "Running Dart format check on staged Dart files..."
 
-# Keep paths NUL-delimited so spaces and special characters are handled safely.
-git diff --cached --name-only --diff-filter=ACMR -z -- '*.dart' |
-  xargs -0 -r dart format --output=none --set-exit-if-changed
+# Read staged paths as a NUL-delimited Bash array to preserve spaces and
+# special characters, then pass all files to one formatter invocation.
+mapfile -d '' staged_dart_files < <(
+  git diff --cached --name-only --diff-filter=ACMR -z -- '*.dart'
+)
 
+if (("${#staged_dart_files[@]}" == 0)); then
+  echo "No staged Dart files; skipping Dart checks."
+  exit 0
+fi
+
+dart format --output=none --set-exit-if-changed "${staged_dart_files[@]}"
 echo "Dart format check passed."
-echo "Running Flutter analyze on staged Dart files..."
 
-git diff --cached --name-only --diff-filter=ACMR -z -- '*.dart' |
-  xargs -0 -r flutter analyze --no-pub
-
+echo "Running Flutter analyze on all staged Dart files..."
+flutter analyze --no-pub "${staged_dart_files[@]}"
 echo "Flutter analyze passed."
