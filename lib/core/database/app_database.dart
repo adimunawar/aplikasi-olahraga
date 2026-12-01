@@ -347,7 +347,7 @@ class AppDatabase {
     // Initial Seeder User Root
     await db.insert(DatabaseTables.users, {
       'id': 'default_user',
-      'email': 'adi@local.app',
+      'email': null,
       'created_at': now.toIso8601String(),
       'updated_at': now.toIso8601String(),
     });
@@ -1572,28 +1572,67 @@ class AppDatabase {
   // DATA MANAGEMENT & PRIVACY (SET-06)
   // ==========================================
 
-  /// Menghapus semua data lokal dan mereset ke state awal
+  /// Resets local guest data for internal maintenance and regression tests.
+  ///
+  /// This is intentionally not exposed as a user-facing action because it is
+  /// destructive and currently has no confirmation flow in the UI.
   Future<void> clearAllLocalData() async {
+    final now = DateTime.now();
+
+    // Reset the in-memory guest state while retaining the downloaded exercise
+    // catalog, which is shared master data rather than personal user data.
     _webSessions.clear();
     _webSets.clear();
     _webMeasurements.clear();
     _webActiveProgram = null;
     _webProgramSessionDetails.clear();
-    _webProfile = _createDefaultUser(DateTime.now());
+    _webProgressionDecisions.clear();
+    _webProfile = _createDefaultUser(now);
+    _webSettings = UserSettingsEntity(updatedAt: now);
 
     final db = await database;
     if (db == null) return;
 
-    await db.delete(DatabaseTables.workoutSets);
-    await db.delete(DatabaseTables.workoutSessions);
-    await db.delete(DatabaseTables.bodyMeasurements);
-    await db.delete(DatabaseTables.programExercises);
-    await db.delete(DatabaseTables.programSessions);
-    await db.delete(DatabaseTables.trainingPrograms);
-    await db.delete(DatabaseTables.userPrograms);
-    await db.delete(DatabaseTables.userProfiles);
+    await db.transaction((txn) async {
+      // Delete dependent records first. Keep the local root user so resetting
+      // the profile never attempts to insert the same primary key again.
+      await txn.delete(DatabaseTables.workoutSets);
+      await txn.delete(DatabaseTables.workoutSessions);
+      await txn.delete(DatabaseTables.bodyMeasurements);
+      await txn.delete(DatabaseTables.programExercises);
+      await txn.delete(DatabaseTables.programSessions);
+      await txn.delete(DatabaseTables.trainingPrograms);
+      await txn.delete(DatabaseTables.userPrograms);
+      await txn.delete(DatabaseTables.progressionDecisions);
+      await txn.delete(DatabaseTables.userProfiles);
+      await txn.delete(DatabaseTables.userSettings);
 
-    // Re-seed default profile
-    await _onCreate(db, 1);
+      final users = await txn.query(
+        DatabaseTables.users,
+        columns: ['id'],
+        where: 'id = ?',
+        whereArgs: ['default_user'],
+        limit: 1,
+      );
+      if (users.isEmpty) {
+        await txn.insert(DatabaseTables.users, {
+          'id': 'default_user',
+          'email': null,
+          'created_at': now.toIso8601String(),
+          'updated_at': now.toIso8601String(),
+        });
+      }
+
+      await txn.insert(
+        DatabaseTables.userProfiles,
+        _createDefaultUser(now).toMap(),
+      );
+      await txn.insert(
+        DatabaseTables.userSettings,
+        UserSettingsEntity(updatedAt: now).toMap(),
+      );
+    });
+
+    AppDataSync.instance.notifyDataChanged();
   }
 }

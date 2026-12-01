@@ -12,8 +12,8 @@ class UserIdentityHeroCard extends StatelessWidget {
 
   const UserIdentityHeroCard({
     super.key,
-    this.name = 'Adi Munawar',
-    this.status = 'Bulking journey • Beginner',
+    this.name = '',
+    this.status = '',
     this.onEdit,
   });
 

@@ -44,9 +44,7 @@ class HomeScreen extends ConsumerWidget {
     }
 
     final profile = state.userProfile;
-    final userName = profile?.displayName.isNotEmpty == true
-        ? profile!.displayName
-        : 'Adi';
+    final userName = profile?.displayName.trim() ?? '';
 
     Future<void> openHydrationGuide() =>
         showRecoveryGuideBottomSheet(context, RecoveryGuideType.hydration);
