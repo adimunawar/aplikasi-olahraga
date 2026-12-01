@@ -51,7 +51,8 @@ void main() {
           ),
         );
 
-        final greeting = tester.widget<Text>(find.byType(Text).first).data ?? '';
+        final greeting =
+            tester.widget<Text>(find.byType(Text).first).data ?? '';
         final hour = DateTime.now().hour;
         final expectedPrefix = hour >= 4 && hour < 12
             ? 'Selamat Pagi'
