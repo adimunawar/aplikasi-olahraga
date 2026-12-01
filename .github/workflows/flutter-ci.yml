@@ -9,11 +9,10 @@ on:
   # Develop is validated on PR; staging and main pushes reuse successful PR validation.
   # Main pushes skip Analyze and Test because PR validation already ran.
   push:
-    # Validate development and feature branches. Staging has its own build/deploy
-    # workflow; main is updated through the release flow from staging.
+    # Validate development and feature branches. Staging also triggers the
+    # Flutter Web build/deploy job below. Production main is updated by release flow.
     branches-ignore:
       - main
-      - staging
   workflow_dispatch:
 
 permissions:
