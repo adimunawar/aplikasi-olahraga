@@ -84,7 +84,7 @@ void main() {
       final exercises = await database.query('exercises');
       expect(exercises, hasLength(1));
       expect(exercises.single['id'], 'push_up');
-        expect(exercises.single['name_en'], 'Push Up');
+      expect(exercises.single['name_en'], 'Push Up');
     },
   );
 }
