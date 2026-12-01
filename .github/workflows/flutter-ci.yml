@@ -9,23 +9,12 @@ on:
   # Develop is validated on PR; staging and main pushes reuse successful PR validation.
   # Main pushes skip Analyze and Test because PR validation already ran.
   push:
-    branches:
-      - 'chore/**'
-      - 'fix/**'
-      - 'feat/**'
-      - 'refactor/**'
-      - 'docs/**'
-      - 'test/**'
-      - '**'
-    exclude:
+    # Validate development and feature branches. Staging has its own build/deploy
+    # workflow; main is updated through the release flow from staging.
+    branches-ignore:
       - main
       - staging
   workflow_dispatch:
-    inputs:
-      ref:
-        description: 'Branch or tag to validate (defaults to repository default branch)'
-        type: string
-        required: false
 
 permissions:
   contents: read
