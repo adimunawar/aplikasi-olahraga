@@ -37,45 +37,45 @@ void main() {
       expect(database, isNotNull);
       final db = database!;
 
-    final now = DateTime.utc(2026, 12, 1);
-    final profile = await appDatabase.getUserProfile();
-    await appDatabase.saveUserProfile(
-      profile.copyWith(displayName: 'Test User', updatedAt: now),
-    );
+      final now = DateTime.utc(2026, 12, 1);
+      final profile = await appDatabase.getUserProfile();
+      await appDatabase.saveUserProfile(
+        profile.copyWith(displayName: 'Test User', updatedAt: now),
+      );
 
-    await appDatabase.insertExercises([
-      ExerciseEntity(
-        id: 'test_push_up',
-        nameId: 'Push Up',
-        nameEn: 'Push Up',
-        category: 'push',
-        primaryMusclesJson: '[]',
-        stabilizerMusclesJson: '[]',
-        stepsIdJson: '[]',
-        stepsEnJson: '[]',
-        createdAt: now,
-        updatedAt: now,
-      ),
-    ]);
+      await appDatabase.insertExercises([
+        ExerciseEntity(
+          id: 'test_push_up',
+          nameId: 'Push Up',
+          nameEn: 'Push Up',
+          category: 'push',
+          primaryMusclesJson: '[]',
+          stabilizerMusclesJson: '[]',
+          stepsIdJson: '[]',
+          stepsEnJson: '[]',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      ]);
 
-    await appDatabase.clearAllLocalData();
+      await appDatabase.clearAllLocalData();
 
-    final users = await db.query(
-      'users',
-      where: 'id = ?',
-      whereArgs: ['default_user'],
-    );
-    final profiles = await db.query('user_profiles');
-    final settings = await db.query('user_settings');
-    final programs = await db.query('training_programs');
-    final exercises = await db.query('exercises');
+      final users = await db.query(
+        'users',
+        where: 'id = ?',
+        whereArgs: ['default_user'],
+      );
+      final profiles = await db.query('user_profiles');
+      final settings = await db.query('user_settings');
+      final programs = await db.query('training_programs');
+      final exercises = await db.query('exercises');
 
-    expect(users, hasLength(1));
-    expect(profiles, hasLength(1));
-    expect(profiles.single['display_name'], '');
-    expect(settings, hasLength(1));
-    expect(programs, isEmpty);
-    expect(exercises, hasLength(1));
+      expect(users, hasLength(1));
+      expect(profiles, hasLength(1));
+      expect(profiles.single['display_name'], '');
+      expect(settings, hasLength(1));
+      expect(programs, isEmpty);
+      expect(exercises, hasLength(1));
       expect(exercises.single['id'], 'test_push_up');
     },
   );
