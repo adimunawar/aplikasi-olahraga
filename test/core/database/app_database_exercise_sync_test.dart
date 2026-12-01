@@ -146,6 +146,48 @@ void main() {
         storedCustomExercise.single['created_by_user_id'],
         'another_local_user',
       );
+
+      // Ownership must also be respected for non-custom rows that carry
+      // a user owner, not only rows marked as custom.
+      final userOwnedExercise = ExerciseEntity(
+        id: 'user_owned_push_up',
+        nameId: 'Latihan User',
+        nameEn: 'User Owned Push Up',
+        category: 'push',
+        primaryMusclesJson: '[]',
+        stabilizerMusclesJson: '[]',
+        stepsIdJson: '[]',
+        stepsEnJson: '[]',
+        createdByUserId: 'another_local_user',
+        createdAt: now,
+        updatedAt: now,
+      );
+      await AppDatabase.instance.insertExercises([userOwnedExercise]);
+
+      final conflictingCatalogExercise = ExerciseEntity(
+        id: 'user_owned_push_up',
+        nameId: 'Catalog Exercise',
+        nameEn: 'Catalog Exercise',
+        category: 'push',
+        primaryMusclesJson: '[]',
+        stabilizerMusclesJson: '[]',
+        stepsIdJson: '[]',
+        stepsEnJson: '[]',
+        createdAt: now,
+        updatedAt: now,
+      );
+      await AppDatabase.instance.insertExercises([conflictingCatalogExercise]);
+
+      final storedUserOwnedExercise = await database.query(
+        'exercises',
+        where: 'id = ?',
+        whereArgs: ['user_owned_push_up'],
+      );
+      expect(storedUserOwnedExercise.single['name_en'], 'User Owned Push Up');
+      expect(
+        storedUserOwnedExercise.single['created_by_user_id'],
+        'another_local_user',
+      );
     },
   );
 }
