@@ -240,49 +240,28 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen>
         currentExercise.trackingType == TrackingType.duration ||
         prescription.isDuration;
 
-    // Tampilkan RIR sheet agar user bisa input RIR & form score secara manual
-    await SetCompletionRirSheet.show(
-      context: context,
+    // Langsung save tanpa pop-up — user sudah input reps via counter sebelumnya
+    final outcome = await controller.completeSetAndAdvance(
+      exerciseId: currentExercise.id,
       setNumber: currentState.currentSet,
-      totalSets: currentState.totalSetsPerExercise,
-      exerciseName: _exerciseName(currentExercise),
+      actualReps: isDuration ? null : actualValue,
       targetReps: prescription.maxReps,
-      isDuration: isDuration,
-      targetDurationSeconds: prescription.targetDurationSeconds,
-      initialValue: actualValue,
-      restSeconds: currentState.restDurationSeconds ~/ 1000,
-      onConfirm:
-          ({
-            actualReps,
-            durationSeconds,
-            required rir,
-            required formScore,
-          }) async {
-            if (!mounted) return;
-            final outcome = await controller.completeSetAndAdvance(
-              exerciseId: currentExercise.id,
-              setNumber: currentState.currentSet,
-              actualReps: actualReps ?? (isDuration ? null : actualValue),
-              targetReps: prescription.maxReps,
-              durationSeconds:
-                  durationSeconds ?? (isDuration ? actualValue : null),
-              rir: rir,
-              formScore: formScore,
-              totalExercises: _totalExercises,
-            );
-            if (!mounted) return;
-
-            switch (outcome) {
-              case SetCompletionOutcome.saveFailed:
-                AppSnackBar.showError(context, t.workoutSession.saveSetFailed);
-              case SetCompletionOutcome.workoutFinished:
-                _timer?.cancel();
-                _openSummaryScreen();
-              case SetCompletionOutcome.restStarted:
-                break;
-            }
-          },
+      durationSeconds: isDuration ? actualValue : null,
+      rir: 2,
+      formScore: 3.0,
+      totalExercises: _totalExercises,
     );
+    if (!mounted) return;
+
+    switch (outcome) {
+      case SetCompletionOutcome.saveFailed:
+        AppSnackBar.showError(context, t.workoutSession.saveSetFailed);
+      case SetCompletionOutcome.workoutFinished:
+        _timer?.cancel();
+        _openSummaryScreen();
+      case SetCompletionOutcome.restStarted:
+        break;
+    }
   }
 
   Future<void> _openSummaryScreen({bool isEndingEarly = false}) async {
