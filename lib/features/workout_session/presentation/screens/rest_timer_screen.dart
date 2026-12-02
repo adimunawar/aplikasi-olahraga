@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../i18n/strings.g.dart';
+import 'rest_controls_bar.dart';
 
 /// Dedicated rest phase shown between completed sets.
 class RestTimerScreen extends StatelessWidget {
@@ -15,8 +16,7 @@ class RestTimerScreen extends StatelessWidget {
   final int totalSeconds;
   final bool isPaused;
 
-  /// Keluar dari layar sesi (sesi tetam in_progress & bisa dilanjutkan).
-  /// Bukan skip rest — itu tugas [onSkipRest] di bawah.
+  /// Keluar dari layar sesi (sesi tetap in_progress & bisa dilanjutkan).
   final VoidCallback onExitSession;
   final ValueChanged<int> onAdjustTime;
   final VoidCallback onPauseToggle;
@@ -46,38 +46,36 @@ class RestTimerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Translations.of(context);
+    final theme = Theme.of(context);
     final progress = totalSeconds > 0
         ? (remainingSeconds / totalSeconds).clamp(0.0, 1.0).toDouble()
         : 0.0;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: theme.colorScheme.surface,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
           onPressed: onExitSession,
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_rounded,
-            color: AppColors.darkCharcoal,
+            color: theme.colorScheme.onSurface,
           ),
         ),
         title: Text(
           t.workoutSession.restTitle,
           style: AppTypography.headlineSmall.copyWith(
-            color: AppColors.darkCharcoal,
+            color: theme.colorScheme.onSurface,
             fontWeight: FontWeight.w800,
           ),
         ),
       ),
-      // Scrollable saat layar pendek / text scaling besar: konten tetap bisa
-      // dijangkau tanpa overflow.
       body: SafeArea(
         top: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Ring menyesuaikan tinggi layar; minimal cukup lega untuk angka.
             final ringSize = math
                 .min(238.0, math.max(170.0, constraints.maxHeight * 0.4))
                 .clamp(150.0, 238.0);
@@ -91,13 +89,14 @@ class RestTimerScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         const SizedBox(height: 12),
+                        // Next exercise info
                         Text(
                           t.workoutSession.restNextExercise(
                             exercise: nextExerciseName,
                           ),
                           textAlign: TextAlign.center,
                           style: AppTypography.titleMedium.copyWith(
-                            color: AppColors.darkCharcoal,
+                            color: theme.colorScheme.onSurface,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -108,103 +107,28 @@ class RestTimerScreen extends StatelessWidget {
                             total: totalSets,
                           ),
                           style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.neutral500,
+                            color: theme.colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         const Spacer(),
-                        SizedBox(
-                          width: ringSize,
-                          height: ringSize,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              CustomPaint(
-                                size: Size(ringSize, ringSize),
-                                painter: _RestProgressPainter(
-                                  progress: progress,
-                                ),
-                              ),
-                              // ScaleDown: angka & label ikut menyusut saat
-                              // text scaling besar, tanpa overflow.
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      t.workoutSession.restTitle,
-                                      style: AppTypography.titleMedium.copyWith(
-                                        color: AppColors.neutral600,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 5),
-                                    Text(
-                                      _formatTime(remainingSeconds),
-                                      style: AppTypography.displayLarge
-                                          .copyWith(
-                                            color: AppColors.darkCharcoal,
-                                            fontSize: 47,
-                                            fontWeight: FontWeight.w900,
-                                            fontFeatures: const [
-                                              FontFeature.tabularFigures(),
-                                            ],
-                                          ),
-                                    ),
-                                    if (isPaused) ...[
-                                      const SizedBox(height: 5),
-                                      Text(
-                                        t.workoutSession.restPaused,
-                                        style: AppTypography.labelSmall
-                                            .copyWith(
-                                              color: AppColors.greenDark,
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: 1,
-                                            ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
+                        // Timer ring
+                        _RestTimerRing(
+                          ringSize: ringSize,
+                          progress: progress,
+                          formattedTime: _formatTime(remainingSeconds),
+                          isPaused: isPaused,
+                          restLabel: t.workoutSession.restTitle,
                         ),
                         const Spacer(),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            _RestControlButton(
-                              label: t.workoutSession.restMinusTenSeconds,
-                              onTap: () => onAdjustTime(-10),
-                            ),
-                            _RestPauseButton(
-                              isPaused: isPaused,
-                              onTap: onPauseToggle,
-                            ),
-                            _RestControlButton(
-                              label: t.workoutSession.restPlusTenSeconds,
-                              onTap: () => onAdjustTime(10),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 24),
-                        _RestTipCard(),
-                        const SizedBox(height: 18),
-                        TextButton.icon(
-                          onPressed: onSkipRest,
-                          icon: const Icon(
-                            Icons.skip_next_rounded,
-                            color: AppColors.darkCharcoal,
-                            size: 19,
-                          ),
-                          label: Text(
-                            t.workoutSession.skipRest,
-                            style: AppTypography.labelLarge.copyWith(
-                              color: AppColors.darkCharcoal,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
+                        // Controls + tips + skip
+                        RestControlsBar(
+                          onMinusTen: () => onAdjustTime(-10),
+                          onPauseToggle: onPauseToggle,
+                          onPlusTen: () => onAdjustTime(10),
+                          onSkipRest: onSkipRest,
+                          skipLabel: t.workoutSession.skipRest,
+                          isPaused: isPaused,
                         ),
                       ],
                     ),
@@ -219,48 +143,62 @@ class RestTimerScreen extends StatelessWidget {
   }
 }
 
-/// Kartu tips istirahat.
-class _RestTipCard extends StatelessWidget {
-  const _RestTipCard();
+/// Custom circular progress ring with timer display inside.
+class _RestTimerRing extends StatelessWidget {
+  final double ringSize;
+  final double progress;
+  final String formattedTime;
+  final bool isPaused;
+  final String restLabel;
+
+  const _RestTimerRing({
+    required this.ringSize,
+    required this.progress,
+    required this.formattedTime,
+    required this.isPaused,
+    required this.restLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final t = Translations.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF3FBE5),
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: const Color(0xFFE4F3C5)),
-      ),
-      child: Row(
+    final theme = Theme.of(context);
+
+    return SizedBox(
+      width: ringSize,
+      height: ringSize,
+      child: Stack(
+        alignment: Alignment.center,
         children: [
-          const Icon(
-            Icons.lightbulb_outline_rounded,
-            color: AppColors.greenDark,
-            size: 22,
+          CustomPaint(
+            size: Size(ringSize, ringSize),
+            painter: _RestProgressPainter(progress: progress, theme: theme),
           ),
-          const SizedBox(width: 10),
-          Expanded(
+          FittedBox(
+            fit: BoxFit.scaleDown,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  t.workoutSession.restTipTitle,
-                  style: AppTypography.labelLarge.copyWith(
-                    color: AppColors.greenDark,
-                    fontWeight: FontWeight.w800,
+                  restLabel,
+                  style: AppTypography.titleMedium.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 5),
                 Text(
-                  t.workoutSession.restTipDescription,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.neutral700,
-                    fontSize: 11.5,
+                  formattedTime,
+                  style: AppTypography.displayLarge.copyWith(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: 47,
+                    fontWeight: FontWeight.w900,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
+                if (isPaused) ...[
+                  const SizedBox(height: 5),
+                  _RestPausedLabel(),
+                ],
               ],
             ),
           ),
@@ -270,71 +208,12 @@ class _RestTipCard extends StatelessWidget {
   }
 }
 
-class _RestControlButton extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-
-  const _RestControlButton({required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: const Color(0xFFF1F3F5),
-      borderRadius: BorderRadius.circular(24),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: SizedBox(
-          width: 70,
-          height: 46,
-          child: Center(
-            child: Text(
-              label,
-              style: AppTypography.labelLarge.copyWith(
-                color: AppColors.darkCharcoal,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RestPauseButton extends StatelessWidget {
-  final bool isPaused;
-  final VoidCallback onTap;
-
-  const _RestPauseButton({required this.isPaused, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      shape: const CircleBorder(),
-      elevation: 2,
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: SizedBox(
-          width: 58,
-          height: 58,
-          child: Icon(
-            isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-            color: AppColors.darkCharcoal,
-            size: 27,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
+/// Circular progress painter for the rest timer ring.
 class _RestProgressPainter extends CustomPainter {
   final double progress;
+  final ThemeData theme;
 
-  const _RestProgressPainter({required this.progress});
+  const _RestProgressPainter({required this.progress, required this.theme});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -343,29 +222,48 @@ class _RestProgressPainter extends CustomPainter {
     final radius = (size.width - strokeWidth) / 2;
     final rect = Rect.fromCircle(center: center, radius: radius);
 
-    final background = Paint()
-      ..color = const Color(0xFFE8F5D8)
+    final bgColor = theme.brightness == Brightness.dark
+        ? const Color(0xFF282E38)
+        : const Color(0xFFE8F5D8);
+
+    final bgPaint = Paint()
+      ..color = bgColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
 
-    final foreground = Paint()
-      ..color = AppColors.limeAccent
+    final fgColor = theme.colorScheme.primary;
+    final fgPaint = Paint()
+      ..color = fgColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawCircle(center, radius, background);
-    canvas.drawArc(
-      rect,
-      -math.pi / 2,
-      2 * math.pi * progress,
-      false,
-      foreground,
-    );
+    canvas.drawCircle(center, radius, bgPaint);
+    canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * progress, false, fgPaint);
   }
 
   @override
   bool shouldRepaint(covariant _RestProgressPainter oldDelegate) {
     return oldDelegate.progress != progress;
+  }
+}
+
+/// Label "DIJEDA" yang muncul saat timer istirahat dijeda.
+class _RestPausedLabel extends StatelessWidget {
+  const _RestPausedLabel();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Text(
+      'DIJEDA',
+      style: AppTypography.labelSmall.copyWith(
+        color: isDark ? Colors.greenAccent : const Color(0xFF6AA01E),
+        fontWeight: FontWeight.w800,
+        letterSpacing: 1,
+      ),
+    );
   }
 }
