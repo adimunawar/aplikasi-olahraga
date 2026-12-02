@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_typography.dart';
 import '../../../../i18n/strings.g.dart';
@@ -127,6 +126,8 @@ class RestTimerScreen extends StatelessWidget {
                           onPauseToggle: onPauseToggle,
                           onPlusTen: () => onAdjustTime(10),
                           onSkipRest: onSkipRest,
+                          minusTenLabel: t.workoutSession.restMinusTenSeconds,
+                          plusTenLabel: t.workoutSession.restPlusTenSeconds,
                           skipLabel: t.workoutSession.skipRest,
                           isPaused: isPaused,
                         ),

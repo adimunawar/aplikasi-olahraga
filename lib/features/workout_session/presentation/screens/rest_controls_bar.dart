@@ -1,5 +1,4 @@
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'rest_tip_card.dart';
 
@@ -9,6 +8,8 @@ class RestControlsBar extends StatelessWidget {
   final VoidCallback onPauseToggle;
   final VoidCallback onPlusTen;
   final VoidCallback onSkipRest;
+  final String minusTenLabel;
+  final String plusTenLabel;
   final String skipLabel;
   final bool isPaused;
 
@@ -18,6 +19,8 @@ class RestControlsBar extends StatelessWidget {
     required this.onPauseToggle,
     required this.onPlusTen,
     required this.onSkipRest,
+    required this.minusTenLabel,
+    required this.plusTenLabel,
     required this.skipLabel,
     required this.isPaused,
   });
@@ -33,13 +36,17 @@ class RestControlsBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            _ControlButton(label: '-10 dtk', onTap: onMinusTen, theme: theme),
+            _ControlButton(
+              label: minusTenLabel,
+              onTap: onMinusTen,
+              theme: theme,
+            ),
             _PauseButton(
               isPaused: isPaused,
               onTap: onPauseToggle,
               theme: theme,
             ),
-            _ControlButton(label: '+10 dtk', onTap: onPlusTen, theme: theme),
+            _ControlButton(label: plusTenLabel, onTap: onPlusTen, theme: theme),
           ],
         ),
         const SizedBox(height: 24),
