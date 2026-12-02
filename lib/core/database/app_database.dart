@@ -15,6 +15,16 @@ import 'models/exercise_entity.dart';
 import 'models/dynamic_program_entity.dart';
 import 'models/progression_decision_entity.dart';
 
+/// Thrown when a persisted database cannot be upgraded safely.
+class DatabaseMigrationException implements Exception {
+  const DatabaseMigrationException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'DatabaseMigrationException: $message';
+}
+
 /// AppDatabase: Single Source of Truth untuk Local Persistence (PRD Bagian 7 & 14).
 /// - Native (Android / iOS): SQLite melalui plugin `sqflite`.
 /// - Web: SQLite WebAssembly dengan penyimpanan persisten di IndexedDB.
@@ -39,6 +49,11 @@ class AppDatabase {
     if (_database != null) return _database!;
     try {
       _database = await _initDatabase();
+    } on DatabaseMigrationException {
+      // Never fall back to volatile storage when an upgrade fails. Doing so
+      // would make writes appear successful while the durable database remains
+      // on an older schema.
+      rethrow;
     } catch (e) {
       debugPrint(
         '[AppDatabase] Warning: SQLite initialization failed, using in-memory fallback: $e',
@@ -62,23 +77,43 @@ class AppDatabase {
       onUpgrade: _onUpgrade,
     );
 
-    // Pastikan kolom thumbnail_url selalu ada di SQLite bahkan jika onUpgrade tidak terpanggil (idempotent)
-    await _addColumnIfNotExists(
-      db,
-      table: DatabaseTables.exercises,
-      column: 'thumbnail_url',
-      definition: 'TEXT',
-    );
+    // Verify the schema even when the stored version is already current.
+    // A schema repair failure must not silently switch the app to volatile
+    // in-memory storage.
+    try {
+      await _addColumnIfNotExists(
+        db,
+        table: DatabaseTables.exercises,
+        column: 'thumbnail_url',
+        definition: 'TEXT',
+      );
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(
+        DatabaseMigrationException(
+          'Failed to verify local database schema: $error',
+        ),
+        stackTrace,
+      );
+    }
 
     return db;
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    if (oldVersion < 2) {
-      await _migrateToV2(db);
-    }
-    if (oldVersion < 3) {
-      await _migrateToV3(db);
+    try {
+      if (oldVersion < 2) {
+        await _migrateToV2(db);
+      }
+      if (oldVersion < 3) {
+        await _migrateToV3(db);
+      }
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(
+        DatabaseMigrationException(
+          'Failed to migrate local database from v$oldVersion to v$newVersion: $error',
+        ),
+        stackTrace,
+      );
     }
   }
 
@@ -204,14 +239,10 @@ class AppDatabase {
     required String column,
     required String definition,
   }) async {
-    try {
-      final info = await db.rawQuery('PRAGMA table_info($table)');
-      final columnExists = info.any((row) => row['name'] == column);
-      if (!columnExists) {
-        await db.execute('ALTER TABLE $table ADD COLUMN $column $definition');
-      }
-    } catch (e) {
-      debugPrint('[AppDatabase] Error adding column $column to $table: $e');
+    final info = await db.rawQuery('PRAGMA table_info($table)');
+    final columnExists = info.any((row) => row['name'] == column);
+    if (!columnExists) {
+      await db.execute('ALTER TABLE $table ADD COLUMN $column $definition');
     }
   }
 
@@ -316,7 +347,7 @@ class AppDatabase {
     // Initial Seeder User Root
     await db.insert(DatabaseTables.users, {
       'id': 'default_user',
-      'email': 'adi@local.app',
+      'email': null,
       'created_at': now.toIso8601String(),
       'updated_at': now.toIso8601String(),
     });
@@ -620,24 +651,18 @@ class AppDatabase {
       return completedDays;
     }
 
-    await database;
-
-    try {
-      final rows = await db.query(
-        DatabaseTables.workoutSessions,
-        columns: ['program_day_id'],
-        where: programId != null
-            ? 'program_id = ? AND status = ?'
-            : 'status = ?',
-        whereArgs: programId != null
-            ? [programId, WorkoutSessionStatus.completed.toDbString()]
-            : [WorkoutSessionStatus.completed.toDbString()],
-      );
-      for (final r in rows) {
-        final dayId = (r['program_day_id'] as num?)?.toInt();
-        if (dayId != null) completedDays.add(dayId);
-      }
-    } catch (_) {}
+    final rows = await db.query(
+      DatabaseTables.workoutSessions,
+      columns: ['program_day_id'],
+      where: programId != null ? 'program_id = ? AND status = ?' : 'status = ?',
+      whereArgs: programId != null
+          ? [programId, WorkoutSessionStatus.completed.toDbString()]
+          : [WorkoutSessionStatus.completed.toDbString()],
+    );
+    for (final r in rows) {
+      final dayId = (r['program_day_id'] as num?)?.toInt();
+      if (dayId != null) completedDays.add(dayId);
+    }
 
     return completedDays;
   }
@@ -1105,15 +1130,86 @@ class AppDatabase {
       return;
     }
 
-    final batch = db.batch();
-    for (final ex in exercises) {
-      batch.insert(
-        DatabaseTables.exercises,
-        ex.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-    }
-    await batch.commit(noResult: true);
+    await db.transaction((txn) async {
+      for (final exercise in exercises) {
+        if (exercise.id.trim().isEmpty) {
+          throw ArgumentError.value(
+            exercise.id,
+            'exercise.id',
+            'Exercise ID must not be empty.',
+          );
+        }
+
+        final values = exercise.toMap();
+        final existing = await txn.query(
+          DatabaseTables.exercises,
+          columns: ['id', 'is_custom', 'created_by_user_id'],
+          where: 'id = ?',
+          whereArgs: [exercise.id],
+          limit: 1,
+        );
+
+        if (existing.isEmpty) {
+          await txn.insert(DatabaseTables.exercises, values);
+          continue;
+        }
+
+        final existingExercise = existing.single;
+        final isOwnedCustomExercise = existingExercise['is_custom'] == 1;
+        final existingOwnerId =
+            existingExercise['created_by_user_id'] as String?;
+        final ownerMismatch = existingOwnerId != exercise.createdByUserId;
+
+        // Never let a catalog/user sync overwrite an exercise owned by
+        // another user, even when the exercise is not marked as custom.
+        // A custom exercise also cannot be replaced by a catalog row.
+        if (ownerMismatch || (isOwnedCustomExercise && !exercise.isCustom)) {
+          continue;
+        }
+
+        // Do not use ConflictAlgorithm.replace here. SQLite implements
+        // REPLACE as DELETE + INSERT, which can trigger ON DELETE CASCADE
+        // and erase program_exercises/progression_decisions that reference
+        // this stable exercise ID during a normal catalog refresh.
+        final updatedRows = await txn.update(
+          DatabaseTables.exercises,
+          values,
+          where: 'id = ? AND created_by_user_id IS ?',
+          whereArgs: [exercise.id, existingOwnerId],
+        );
+
+        if (updatedRows == 0) {
+          // Re-check instead of silently dropping an exercise if the row
+          // changed between the lookup and the ownership-scoped update.
+          final currentRows = await txn.query(
+            DatabaseTables.exercises,
+            columns: ['id', 'is_custom', 'created_by_user_id'],
+            where: 'id = ?',
+            whereArgs: [exercise.id],
+            limit: 1,
+          );
+
+          if (currentRows.isEmpty) {
+            await txn.insert(DatabaseTables.exercises, values);
+            continue;
+          }
+
+          final currentRow = currentRows.single;
+          final currentOwnerId = currentRow['created_by_user_id'] as String?;
+          final currentIsCustom = currentRow['is_custom'] == 1;
+
+          if (currentOwnerId != exercise.createdByUserId ||
+              (currentIsCustom && !exercise.isCustom)) {
+            continue;
+          }
+
+          throw StateError(
+            'Failed to update exercise "${exercise.id}" despite matching '
+            'ownership. The catalog refresh was aborted.',
+          );
+        }
+      }
+    });
   }
 
   Future<void> toggleExerciseFavorite(String id, bool isFavorite) async {
@@ -1476,28 +1572,67 @@ class AppDatabase {
   // DATA MANAGEMENT & PRIVACY (SET-06)
   // ==========================================
 
-  /// Menghapus semua data lokal dan mereset ke state awal
+  /// Resets local guest data for internal maintenance and regression tests.
+  ///
+  /// This is intentionally not exposed as a user-facing action because it is
+  /// destructive and currently has no confirmation flow in the UI.
   Future<void> clearAllLocalData() async {
+    final now = DateTime.now();
+
+    // Reset the in-memory guest state while retaining the downloaded exercise
+    // catalog, which is shared master data rather than personal user data.
     _webSessions.clear();
     _webSets.clear();
     _webMeasurements.clear();
     _webActiveProgram = null;
     _webProgramSessionDetails.clear();
-    _webProfile = _createDefaultUser(DateTime.now());
+    _webProgressionDecisions.clear();
+    _webProfile = _createDefaultUser(now);
+    _webSettings = UserSettingsEntity(updatedAt: now);
 
     final db = await database;
     if (db == null) return;
 
-    await db.delete(DatabaseTables.workoutSets);
-    await db.delete(DatabaseTables.workoutSessions);
-    await db.delete(DatabaseTables.bodyMeasurements);
-    await db.delete(DatabaseTables.programExercises);
-    await db.delete(DatabaseTables.programSessions);
-    await db.delete(DatabaseTables.trainingPrograms);
-    await db.delete(DatabaseTables.userPrograms);
-    await db.delete(DatabaseTables.userProfiles);
+    await db.transaction((txn) async {
+      // Delete dependent records first. Keep the local root user so resetting
+      // the profile never attempts to insert the same primary key again.
+      await txn.delete(DatabaseTables.workoutSets);
+      await txn.delete(DatabaseTables.workoutSessions);
+      await txn.delete(DatabaseTables.bodyMeasurements);
+      await txn.delete(DatabaseTables.programExercises);
+      await txn.delete(DatabaseTables.programSessions);
+      await txn.delete(DatabaseTables.trainingPrograms);
+      await txn.delete(DatabaseTables.userPrograms);
+      await txn.delete(DatabaseTables.progressionDecisions);
+      await txn.delete(DatabaseTables.userProfiles);
+      await txn.delete(DatabaseTables.userSettings);
 
-    // Re-seed default profile
-    await _onCreate(db, 1);
+      final users = await txn.query(
+        DatabaseTables.users,
+        columns: ['id'],
+        where: 'id = ?',
+        whereArgs: ['default_user'],
+        limit: 1,
+      );
+      if (users.isEmpty) {
+        await txn.insert(DatabaseTables.users, {
+          'id': 'default_user',
+          'email': null,
+          'created_at': now.toIso8601String(),
+          'updated_at': now.toIso8601String(),
+        });
+      }
+
+      await txn.insert(
+        DatabaseTables.userProfiles,
+        _createDefaultUser(now).toMap(),
+      );
+      await txn.insert(
+        DatabaseTables.userSettings,
+        UserSettingsEntity(updatedAt: now).toMap(),
+      );
+    });
+
+    AppDataSync.instance.notifyDataChanged();
   }
 }

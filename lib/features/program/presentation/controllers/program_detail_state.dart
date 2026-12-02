@@ -26,6 +26,7 @@ class ProgramDetailState {
   ProgramDetailState copyWith({
     WorkoutProgram? program,
     int? selectedWeek,
+    bool resetSelectedWeek = false,
     bool? isLoading,
     bool? isStartingProgram,
     bool? isCurrentActive,
@@ -34,7 +35,7 @@ class ProgramDetailState {
   }) {
     return ProgramDetailState(
       program: program ?? this.program,
-      selectedWeek: selectedWeek ?? this.selectedWeek,
+      selectedWeek: resetSelectedWeek ? 1 : (selectedWeek ?? this.selectedWeek),
       isLoading: isLoading ?? this.isLoading,
       isStartingProgram: isStartingProgram ?? this.isStartingProgram,
       isCurrentActive: isCurrentActive ?? this.isCurrentActive,

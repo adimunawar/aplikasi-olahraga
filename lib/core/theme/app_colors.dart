@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Palet warna "Home Bulking Coach v2" sesuai PRD Bagian 12.1.
+/// Palet warna "Home Workout Coach v2" sesuai PRD Bagian 12.1.
 /// Memadukan tema Light yang bersih, modern, dan energik dengan aksen Lime-Green.
 class AppColors {
   AppColors._();

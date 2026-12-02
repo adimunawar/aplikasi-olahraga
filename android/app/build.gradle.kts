@@ -44,7 +44,7 @@ android {
         // Uses the version code from pubspec.yaml.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["appName"] = "Home Bulking Coach"
+        manifestPlaceholders["appName"] = "Home Workout Coach"
     }
 
     flavorDimensions += "environment"
@@ -56,7 +56,7 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
-            manifestPlaceholders["appName"] = "Home Bulking Coach Staging"
+            manifestPlaceholders["appName"] = "Home Workout Coach Staging"
         }
     }
 

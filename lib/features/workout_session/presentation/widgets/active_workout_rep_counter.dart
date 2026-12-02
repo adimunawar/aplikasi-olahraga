@@ -53,6 +53,7 @@ class _ActiveWorkoutRepCounterState extends State<ActiveWorkoutRepCounter> {
   @override
   Widget build(BuildContext context) {
     final t = Translations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
     final unit = widget.isDuration
         ? t.workoutSession.durationUnit
         : t.workoutSession.repsUnit;
@@ -69,7 +70,7 @@ class _ActiveWorkoutRepCounterState extends State<ActiveWorkoutRepCounter> {
           width: 142,
           height: 142,
           decoration: BoxDecoration(
-            color: const Color(0xFFF8FCEB),
+            color: colorScheme.surfaceContainerLow,
             shape: BoxShape.circle,
             border: Border.all(color: AppColors.limeAccent, width: 8),
           ),
@@ -80,7 +81,7 @@ class _ActiveWorkoutRepCounterState extends State<ActiveWorkoutRepCounter> {
                 Text(
                   '$_value',
                   style: AppTypography.displayLarge.copyWith(
-                    color: AppColors.darkCharcoal,
+                    color: colorScheme.onSurface,
                     fontSize: 44,
                     fontWeight: FontWeight.w900,
                     height: 1,
@@ -91,7 +92,7 @@ class _ActiveWorkoutRepCounterState extends State<ActiveWorkoutRepCounter> {
                 Text(
                   unit,
                   style: AppTypography.labelLarge.copyWith(
-                    color: AppColors.neutral600,
+                    color: colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),
@@ -124,8 +125,12 @@ class _CounterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Material(
-      color: highlight ? AppColors.limeAccent : const Color(0xFFF1F3F5),
+      color: highlight
+          ? AppColors.limeAccent
+          : colorScheme.surfaceContainerHigh,
       shape: const CircleBorder(),
       child: InkWell(
         onTap: onTap,
@@ -133,7 +138,11 @@ class _CounterButton extends StatelessWidget {
         child: SizedBox(
           width: 48,
           height: 48,
-          child: Icon(icon, size: 25, color: AppColors.darkCharcoal),
+          child: Icon(
+            icon,
+            size: 25,
+            color: highlight ? AppColors.darkCharcoal : colorScheme.onSurface,
+          ),
         ),
       ),
     );

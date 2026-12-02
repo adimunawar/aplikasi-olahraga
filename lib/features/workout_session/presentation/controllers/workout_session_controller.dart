@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/models/workout_session_entity.dart';
 import '../../../../core/database/models/workout_set_entity.dart';
 import '../../../plans/presentation/controllers/plans_controller.dart';
+import '../../../profile/presentation/controllers/profile_controller.dart';
 import '../../../progress/presentation/controllers/progress_controller.dart';
 import '../../data/repositories/workout_session_repository_impl.dart';
 import '../../domain/models/exercise_prescription.dart';
@@ -573,6 +575,54 @@ class WorkoutSessionController extends StateNotifier<WorkoutSessionState> {
     _sessionId = null;
     if (id == null) return;
     await _repository.abandonSession(id);
+  }
+
+  /// Records a completed set and advances the session to rest or completion.
+  Future<SetCompletionOutcome> completeSetAndAdvance({
+    required String exerciseId,
+    required int setNumber,
+    int? actualReps,
+    int? targetReps,
+    int? durationSeconds,
+    required int rir,
+    required double formScore,
+    required int totalExercises,
+  }) async {
+    final saved = await recordSetPerformance(
+      exerciseId: exerciseId,
+      setNumber: setNumber,
+      actualReps: actualReps,
+      targetReps: targetReps,
+      durationSeconds: durationSeconds,
+      rir: rir,
+      formScore: formScore,
+    );
+    if (!saved) return SetCompletionOutcome.saveFailed;
+
+    final isFinished = nextPressed(totalExercises: totalExercises);
+    if (isFinished) return SetCompletionOutcome.workoutFinished;
+
+    startRest();
+    return SetCompletionOutcome.restStarted;
+  }
+
+  /// Loads the athlete display name for the post-workout summary screen,
+  /// falling back to `'athlete'` if unavailable or slow.
+  Future<String> loadSummaryUserName() async {
+    try {
+      final profile = await _ref
+          .read(userProfileRepositoryProvider)
+          .getUserProfile()
+          .timeout(const Duration(seconds: 2));
+      final displayName = profile.displayName.trim();
+      return displayName.isNotEmpty ? displayName : 'athlete';
+    } catch (_, stackTrace) {
+      debugPrintStack(
+        label: '[WorkoutSessionController] Profile unavailable for summary greeting',
+        stackTrace: stackTrace,
+      );
+      return 'athlete';
+    }
   }
 
   bool _isSameDate(DateTime first, DateTime second) {

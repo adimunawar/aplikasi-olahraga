@@ -86,7 +86,7 @@ class _Translations$core$en extends Translations$core$id {
 
   // Translations
   @override
-  String get appName => 'Home Bulking Coach';
+  String get appName => 'Home Workout Coach';
   @override
   late final _Translations$core$actions$en actions =
       _Translations$core$actions$en._(_root);
@@ -357,6 +357,11 @@ class _Translations$workoutSession$en extends Translations$workoutSession$id {
   String get rirBadgeEasy => 'Easy';
   @override
   String get saveAndStartRest => 'Save & Start Rest';
+  @override
+  String get formQualityTitle => 'Form Quality (Form Score)';
+  @override
+  String get formQualityQuestion =>
+      'How good was your technique during this set?';
   @override
   String restSecondsValue({required Object seconds}) => '${seconds} s';
   @override
@@ -1276,6 +1281,9 @@ class _Translations$workouts$weeklySchedule$en
   @override
   String workoutCount({required Object completed, required Object total}) =>
       '${completed}/${total} workouts';
+  @override
+  String trainingDayCount({required Object completed, required Object total}) =>
+      '${completed}/${total} training days';
   @override
   String get current => 'Current';
   @override
@@ -2221,6 +2229,8 @@ class _Translations$workouts$session$status$en
   String get missed => 'Missed';
   @override
   String get scheduled => 'Scheduled';
+  @override
+  String get rest => 'Rest day';
 }
 
 // Path: workouts.workoutDetail.stages
@@ -2414,7 +2424,7 @@ class _Translations$workouts$workoutDetail$stages$cooldown$en
 extension on TranslationsEn {
   dynamic _flatMapFunction(String path) {
     return switch (path) {
-      'core.appName' => 'Home Bulking Coach',
+      'core.appName' => 'Home Workout Coach',
       'core.actions.save' => 'Save',
       'core.actions.cancel' => 'Cancel',
       'core.actions.back' => 'Back',
@@ -2933,6 +2943,9 @@ extension on TranslationsEn {
       'workoutSession.rirBadgeModerate' => 'Moderate',
       'workoutSession.rirBadgeEasy' => 'Easy',
       'workoutSession.saveAndStartRest' => 'Save & Start Rest',
+      'workoutSession.formQualityTitle' => 'Form Quality (Form Score)',
+      'workoutSession.formQualityQuestion' =>
+        'How good was your technique during this set?',
       'workoutSession.restSecondsValue' => ({
         required Object seconds,
       }) => '${seconds} s',
@@ -2983,6 +2996,10 @@ extension on TranslationsEn {
         required Object completed,
         required Object total,
       }) => '${completed}/${total} workouts',
+      'workouts.weeklySchedule.trainingDayCount' => ({
+        required Object completed,
+        required Object total,
+      }) => '${completed}/${total} training days',
       'workouts.weeklySchedule.current' => 'Current',
       'workouts.weeklySchedule.weekShort' => ({required Object n}) => 'W${n}',
       'workouts.weeklySchedule.weekNumber' => ({
@@ -3022,6 +3039,7 @@ extension on TranslationsEn {
       'workouts.session.status.readyToStart' => 'Today • Ready to start',
       'workouts.session.status.missed' => 'Missed',
       'workouts.session.status.scheduled' => 'Scheduled',
+      'workouts.session.status.rest' => 'Rest day',
       'workouts.workoutDetail.readOnlyTitle' => 'Preview mode',
       'workouts.workoutDetail.readOnlyNotice' => 'You can review this workout plan. The start button unlocks on its scheduled day.',
       'workouts.workoutDetail.resume' => 'Resume Workout',

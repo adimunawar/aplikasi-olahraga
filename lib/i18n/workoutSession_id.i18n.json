@@ -59,6 +59,8 @@
   "rirBadgeModerate": "Sedang",
   "rirBadgeEasy": "Ringan",
   "saveAndStartRest": "Simpan & Mulai Istirahat",
+  "formQualityTitle": "Kualitas Teknik (Form Score)",
+  "formQualityQuestion": "Seberapa baik teknik kamu selama set ini?",
   "restSecondsValue": "$seconds dtk",
   "durationMinutesValue": "$value menit",
   "savingSession": "Menyimpan sesi latihan...",

@@ -6,11 +6,10 @@ on:
       - develop
       - staging
       - main
-  # Develop is validated on PR; staging pushes build and deploy Web.
-  # Main pushes skip Analyze and Test because PR validation already ran.
+  # Feature branches are validated by pull_request to avoid duplicate runs.
+  # Only staging pushes run the Flutter Web build/deploy job.
   push:
     branches:
-      - main
       - staging
   workflow_dispatch:
 
@@ -18,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -76,6 +75,11 @@ jobs:
           flutter-version: "3.50.0"
           cache: true
           pub-cache: true
+
+      - name: Install system SQLite
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libsqlite3-dev
 
       - name: Install dependencies
         run: flutter pub get --enforce-lockfile

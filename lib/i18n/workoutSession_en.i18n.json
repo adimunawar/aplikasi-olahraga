@@ -59,6 +59,8 @@
   "rirBadgeModerate": "Moderate",
   "rirBadgeEasy": "Easy",
   "saveAndStartRest": "Save & Start Rest",
+  "formQualityTitle": "Form Quality (Form Score)",
+  "formQualityQuestion": "How good was your technique during this set?",
   "restSecondsValue": "$seconds s",
   "durationMinutesValue": "$value min",
   "savingSession": "Saving your workout...",

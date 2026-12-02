@@ -75,8 +75,8 @@ class Translations$core$id {
 
   // Translations
 
-  /// id: 'Home Bulking Coach'
-  String get appName => 'Home Bulking Coach';
+  /// id: 'Home Workout Coach'
+  String get appName => 'Home Workout Coach';
 
   late final Translations$core$actions$id actions =
       Translations$core$actions$id.internal(_root);
@@ -371,6 +371,12 @@ class Translations$workoutSession$id {
 
   /// id: 'Simpan & Mulai Istirahat'
   String get saveAndStartRest => 'Simpan & Mulai Istirahat';
+
+  /// id: 'Kualitas Teknik (Form Score)'
+  String get formQualityTitle => 'Kualitas Teknik (Form Score)';
+
+  /// id: 'Seberapa baik teknik kamu selama set ini?'
+  String get formQualityQuestion => 'Seberapa baik teknik kamu selama set ini?';
 
   /// id: '$seconds dtk'
   String restSecondsValue({required Object seconds}) => '${seconds} dtk';
@@ -1379,6 +1385,10 @@ class Translations$workouts$weeklySchedule$id {
   String workoutCount({required Object completed, required Object total}) =>
       '${completed}/${total} latihan';
 
+  /// id: '$completed/$total hari latihan'
+  String trainingDayCount({required Object completed, required Object total}) =>
+      '${completed}/${total} hari latihan';
+
   /// id: 'Saat Ini'
   String get current => 'Saat Ini';
 
@@ -2333,6 +2343,9 @@ class Translations$workouts$session$status$id {
 
   /// id: 'Terjadwal'
   String get scheduled => 'Terjadwal';
+
+  /// id: 'Hari istirahat'
+  String get rest => 'Hari istirahat';
 }
 
 // Path: workouts.workoutDetail.stages
@@ -2510,7 +2523,7 @@ class Translations$workouts$workoutDetail$stages$cooldown$id {
 extension on Translations {
   dynamic _flatMapFunction(String path) {
     return switch (path) {
-      'core.appName' => 'Home Bulking Coach',
+      'core.appName' => 'Home Workout Coach',
       'core.actions.save' => 'Simpan',
       'core.actions.cancel' => 'Batal',
       'core.actions.back' => 'Kembali',
@@ -3030,6 +3043,9 @@ extension on Translations {
       'workoutSession.rirBadgeModerate' => 'Sedang',
       'workoutSession.rirBadgeEasy' => 'Ringan',
       'workoutSession.saveAndStartRest' => 'Simpan & Mulai Istirahat',
+      'workoutSession.formQualityTitle' => 'Kualitas Teknik (Form Score)',
+      'workoutSession.formQualityQuestion' =>
+        'Seberapa baik teknik kamu selama set ini?',
       'workoutSession.restSecondsValue' => ({
         required Object seconds,
       }) => '${seconds} dtk',
@@ -3080,6 +3096,10 @@ extension on Translations {
         required Object completed,
         required Object total,
       }) => '${completed}/${total} latihan',
+      'workouts.weeklySchedule.trainingDayCount' => ({
+        required Object completed,
+        required Object total,
+      }) => '${completed}/${total} hari latihan',
       'workouts.weeklySchedule.current' => 'Saat Ini',
       'workouts.weeklySchedule.weekShort' => ({required Object n}) => 'W${n}',
       'workouts.weeklySchedule.weekNumber' => ({
@@ -3120,6 +3140,7 @@ extension on Translations {
       'workouts.session.status.readyToStart' => 'Hari Ini • Siap dimulai',
       'workouts.session.status.missed' => 'Terlewat',
       'workouts.session.status.scheduled' => 'Terjadwal',
+      'workouts.session.status.rest' => 'Hari istirahat',
       'workouts.workoutDetail.readOnlyTitle' => 'Mode pratinjau',
       'workouts.workoutDetail.readOnlyNotice' => 'Rencana latihan ini hanya bisa dilihat. Tombol mulai aktif pada hari yang dijadwalkan.',
       'workouts.workoutDetail.resume' => 'Lanjutkan Latihan',
