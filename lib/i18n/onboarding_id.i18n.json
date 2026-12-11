@@ -125,7 +125,12 @@
       "Menghitung volume latihan",
       "Memilih latihan terbaik",
       "Menyusun rencana mingguan kamu"
-    ]
+    ],
+    "errors": {
+      "catalogEmpty": "Katalog latihan kosong, jadi program belum bisa dibuat. Cek koneksi atau sumber katalog, lalu coba lagi.",
+      "missingExercise": "Latihan \"$id\" tidak ada di katalog, jadi program ini tidak bisa dibuat. Sinkronkan katalog, lalu coba lagi.",
+      "generationFailed": "Terjadi kesalahan saat menyusun program. Coba lagi; kalau masih gagal, kirim detail ini ke tim: $detail"
+    }
   },
   "ready": {
     "title": "Program kamu siap! 🎉",
