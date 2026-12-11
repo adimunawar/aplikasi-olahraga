@@ -21,8 +21,7 @@ void main() async {
   await database_factory.configureDatabaseFactory();
   await SupabaseConfig.initialize();
   await SupabaseConfig.initializeCloudSyncConsent();
-  final hasCompletedOnboarding = await AppDatabase.instance
-      .hasCompletedOnboarding();
+  final hasCompletedOnboarding = await _loadOnboardingState();
   final prefs = await SharedPreferences.getInstance();
   final initialLocale = loadStoredLocale(prefs);
   await applyInitialLocale(initialLocale);
@@ -49,6 +48,21 @@ void main() async {
 
   // Firebase is optional telemetry; do not delay the local-first UI startup.
   unawaited(FirebaseConfig.initialize());
+}
+
+/// Baca status onboarding dari database lokal.
+///
+/// Bila database gagal dibuka, aplikasi tetap dijalankan agar layar bisa
+/// menampilkan error state yang jelas (mis. HomeErrorBanner) alih-alih layar
+/// putih/force close; pengguna tidak diam-diam diberi data yang hilang saat
+/// refresh.
+Future<bool> _loadOnboardingState() async {
+  try {
+    return await AppDatabase.instance.hasCompletedOnboarding();
+  } catch (error) {
+    debugPrint('[main] Local database unavailable at startup: $error');
+    return false;
+  }
 }
 
 class WorkoutApp extends ConsumerWidget {

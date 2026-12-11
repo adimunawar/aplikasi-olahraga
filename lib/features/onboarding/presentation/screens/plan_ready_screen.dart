@@ -38,8 +38,14 @@ class _PlanReadyScreenState extends ConsumerState<PlanReadyScreen> {
       setState(() => _profile = cached);
       return;
     }
-    final p = await AppDatabase.instance.getUserProfile();
-    if (mounted) setState(() => _profile = p);
+    try {
+      final p = await AppDatabase.instance.getUserProfile();
+      if (mounted) setState(() => _profile = p);
+    } catch (e) {
+      // Database tidak tersedia: jangan crash; aktifkan plan memakai draft
+      // di memori dan biarkan error storage dilaporkan saat menyimpan.
+      debugPrint('[PlanReadyScreen] Local database unavailable: $e');
+    }
   }
 
   Future<void> _activateAndGoHome() async {
