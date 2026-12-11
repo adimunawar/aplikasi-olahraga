@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/core/config/supabase_config.dart';
 import 'package:workout_app/core/localization/app_locale.dart';
+import 'package:workout_app/core/theme/app_theme_mode.dart';
 import 'package:workout_app/core/theme/app_typography.dart';
 import 'package:workout_app/i18n/strings.g.dart';
 
@@ -187,7 +188,11 @@ class AppSettingsScreen extends ConsumerWidget {
                 onTap: () => showAppSettingsPickerSheet(
                   context: context,
                   title: settingsT.selectTheme,
-                  options: const ['Light', 'Dark', 'System Default'],
+                  options: const [
+                    kThemeModeLabelLight,
+                    kThemeModeLabelDark,
+                    kThemeModeLabelSystem,
+                  ],
                   selectedValue: profile.theme,
                   onSelected: (selected) => _updateSettings(
                     context,

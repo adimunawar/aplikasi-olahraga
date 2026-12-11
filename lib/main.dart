@@ -13,6 +13,7 @@ import 'core/database/app_database.dart';
 import 'core/localization/app_locale.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/app_theme_mode.dart';
 import 'i18n/strings.g.dart';
 
 void main() async {
@@ -25,6 +26,7 @@ void main() async {
   final prefs = await SharedPreferences.getInstance();
   final initialLocale = loadStoredLocale(prefs);
   await applyInitialLocale(initialLocale);
+  final initialThemeMode = loadStoredThemeMode(prefs) ?? ThemeMode.light;
 
   runApp(
     TranslationProvider(
@@ -35,6 +37,9 @@ void main() async {
           ),
           appLocaleProvider.overrideWith(
             () => AppLocaleController(initial: initialLocale),
+          ),
+          themeModeProvider.overrideWith(
+            () => ThemeModeController(initial: initialThemeMode),
           ),
         ],
         child: const WorkoutApp(),
@@ -53,13 +58,14 @@ class WorkoutApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final locale = ref.watch(appLocaleProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
       title: Translations.of(context).core.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.dark,
+      themeMode: themeMode,
       locale: locale.flutterLocale,
       supportedLocales: AppLocaleUtils.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
