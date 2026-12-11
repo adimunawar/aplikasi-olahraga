@@ -1,12 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:workout_app/core/theme/app_theme.dart';
 import 'package:workout_app/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:workout_app/features/onboarding/presentation/screens/plan_ready_screen.dart';
 import 'package:workout_app/i18n/strings.g.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() {
+    // Screens here read the local database during initState; give them a real
+    // (non-volatile) sqflite factory instead of relying on an in-memory fallback.
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
   setUp(() {
     LocaleSettings.setLocaleSync(AppLocale.id);
   });

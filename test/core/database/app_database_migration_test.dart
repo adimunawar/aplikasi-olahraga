@@ -25,7 +25,7 @@ void main() {
 
   tearDown(() async {
     final database = await AppDatabase.instance.database;
-    await database?.close();
+    await database.close();
     await databaseDirectory.delete(recursive: true);
   });
 
@@ -70,7 +70,7 @@ void main() {
     final database = await AppDatabase.instance.database;
 
     expect(database, isNotNull);
-    expect(await database!.getVersion(), AppDatabase.currentDatabaseVersion);
+    expect(await database.getVersion(), AppDatabase.currentDatabaseVersion);
 
     final columns = await database.rawQuery('PRAGMA table_info(exercises)');
     expect(columns.any((column) => column['name'] == 'thumbnail_url'), isTrue);

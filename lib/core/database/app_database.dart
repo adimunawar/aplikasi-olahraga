@@ -25,6 +25,23 @@ class DatabaseMigrationException implements Exception {
   String toString() => 'DatabaseMigrationException: $message';
 }
 
+/// Thrown when the local database cannot be opened or initialized.
+///
+/// Repositories and controllers surface this to the UI as an error state so
+/// users are told their data is not being persisted instead of silently
+/// receiving volatile, refresh-losing data.
+class DatabaseUnavailableException implements Exception {
+  const DatabaseUnavailableException(this.message, [this.cause]);
+
+  final String message;
+  final Object? cause;
+
+  @override
+  String toString() =>
+      'DatabaseUnavailableException: $message'
+      '${cause == null ? '' : ' (cause: $cause)'}';
+}
+
 /// AppDatabase: Single Source of Truth untuk Local Persistence (PRD Bagian 7 & 14).
 /// - Native (Android / iOS): SQLite melalui plugin `sqflite`.
 /// - Web: SQLite WebAssembly dengan penyimpanan persisten di IndexedDB.
@@ -34,35 +51,43 @@ class AppDatabase {
 
   static Database? _database;
 
-  // --- Legacy in-memory fallback state ---
-  UserProfileEntity? _webProfile;
-  UserSettingsEntity? _webSettings;
-  final List<WorkoutSessionEntity> _webSessions = [];
-  final List<WorkoutSetEntity> _webSets = [];
-  final List<BodyMeasurementEntity> _webMeasurements = [];
-  final List<ExerciseEntity> _webExercises = [];
-  final List<ProgressionDecisionEntity> _webProgressionDecisions = [];
-  TrainingProgramEntity? _webActiveProgram;
-  final List<ProgramSessionDetail> _webProgramSessionDetails = [];
-
-  Future<Database?> get database async {
+  /// Database SQLite (native) atau SQLite-WASM (web, persisten di IndexedDB).
+  ///
+  /// Tidak pernah mengembalikan `null`: bila inisialisasi gagal, error tetap
+  /// dilempar sehingga pemanggil menampilkannya sebagai failure state, bukan
+  /// diam-diam memakai penyimpanan volatil (data hilang saat refresh).
+  Future<Database> get database async {
     if (_database != null) return _database!;
+
+    final pending = _pendingInit;
+    if (pending != null) return pending;
+
+    final init = _initDatabase();
+    _pendingInit = init;
     try {
-      _database = await _initDatabase();
+      final db = await init;
+      _database = db;
+      return db;
     } on DatabaseMigrationException {
       // Never fall back to volatile storage when an upgrade fails. Doing so
       // would make writes appear successful while the durable database remains
       // on an older schema.
       rethrow;
-    } catch (e) {
-      debugPrint(
-        '[AppDatabase] Warning: SQLite initialization failed, using in-memory fallback: $e',
+    } catch (error, stackTrace) {
+      debugPrint('[AppDatabase] Local database initialization failed: $error');
+      Error.throwWithStackTrace(
+        DatabaseUnavailableException(
+          'Local database unavailable. Data cannot be saved or loaded.',
+          error,
+        ),
+        stackTrace,
       );
-      return null;
+    } finally {
+      _pendingInit = null;
     }
-    return _database;
   }
 
+  static Future<Database>? _pendingInit;
   static const int currentDatabaseVersion = 3;
 
   Future<Database> _initDatabase() async {
@@ -394,10 +419,6 @@ class AppDatabase {
 
   Future<UserProfileEntity> getUserProfile() async {
     final db = await database;
-    if (db == null) {
-      _webProfile ??= _createDefaultUser(DateTime.now());
-      return _webProfile!;
-    }
 
     final maps = await db.query(DatabaseTables.userProfiles, limit: 1);
 
@@ -414,10 +435,6 @@ class AppDatabase {
 
   Future<void> saveUserProfile(UserProfileEntity profile) async {
     final db = await database;
-    if (db == null) {
-      _webProfile = profile;
-      return;
-    }
 
     await db.insert(
       DatabaseTables.userProfiles,
@@ -439,10 +456,6 @@ class AppDatabase {
 
   Future<UserSettingsEntity> getUserSettings() async {
     final db = await database;
-    if (db == null) {
-      _webSettings ??= UserSettingsEntity(updatedAt: DateTime.now());
-      return _webSettings!;
-    }
 
     final maps = await db.query(DatabaseTables.userSettings, limit: 1);
 
@@ -458,10 +471,6 @@ class AppDatabase {
 
   Future<void> saveUserSettings(UserSettingsEntity settings) async {
     final db = await database;
-    if (db == null) {
-      _webSettings = settings;
-      return;
-    }
 
     await db.insert(
       DatabaseTables.userSettings,
@@ -478,18 +487,6 @@ class AppDatabase {
   /// tanpa menghapus riwayat sesi completed.
   Future<void> abandonActiveWorkoutSessions() async {
     final db = await database;
-    if (db == null) {
-      for (var i = 0; i < _webSessions.length; i++) {
-        if (_webSessions[i].status == WorkoutSessionStatus.inProgress) {
-          _webSessions[i] = _webSessions[i].copyWith(
-            status: WorkoutSessionStatus.abandoned,
-            endedAt: DateTime.now(),
-          );
-        }
-      }
-      AppDataSync.instance.notifyDataChanged();
-      return;
-    }
 
     await db.update(
       DatabaseTables.workoutSessions,
@@ -506,12 +503,6 @@ class AppDatabase {
   /// Mendapatkan sesi yang sedang aktif jika ada (WKO-10: Crash recovery)
   Future<WorkoutSessionEntity?> getActiveSession() async {
     final db = await database;
-    if (db == null) {
-      for (final s in _webSessions) {
-        if (s.status == WorkoutSessionStatus.inProgress) return s;
-      }
-      return null;
-    }
 
     final maps = await db.query(
       DatabaseTables.workoutSessions,
@@ -535,15 +526,6 @@ class AppDatabase {
     int elapsedSeconds,
   ) async {
     final db = await database;
-    if (db == null) {
-      final index = _webSessions.indexWhere((s) => s.id == sessionId);
-      if (index >= 0) {
-        _webSessions[index] = _webSessions[index].copyWith(
-          elapsedSeconds: elapsedSeconds,
-        );
-      }
-      return;
-    }
 
     await db.update(
       DatabaseTables.workoutSessions,
@@ -556,15 +538,6 @@ class AppDatabase {
   /// Menyimpan atau memperbarui status sesi latihan
   Future<void> saveWorkoutSession(WorkoutSessionEntity session) async {
     final db = await database;
-    if (db == null) {
-      final index = _webSessions.indexWhere((s) => s.id == session.id);
-      if (index >= 0) {
-        _webSessions[index] = session;
-      } else {
-        _webSessions.add(session);
-      }
-      return;
-    }
 
     await db.insert(
       DatabaseTables.workoutSessions,
@@ -577,15 +550,6 @@ class AppDatabase {
   /// Menyimpan set yang baru diselesaikan
   Future<void> saveWorkoutSet(WorkoutSetEntity workoutSet) async {
     final db = await database;
-    if (db == null) {
-      final index = _webSets.indexWhere((s) => s.id == workoutSet.id);
-      if (index >= 0) {
-        _webSets[index] = workoutSet;
-      } else {
-        _webSets.add(workoutSet);
-      }
-      return;
-    }
 
     await db.insert(
       DatabaseTables.workoutSets,
@@ -598,17 +562,6 @@ class AppDatabase {
   Future<void> saveWorkoutSets(List<WorkoutSetEntity> sets) async {
     if (sets.isEmpty) return;
     final db = await database;
-    if (db == null) {
-      for (final s in sets) {
-        final idx = _webSets.indexWhere((item) => item.id == s.id);
-        if (idx >= 0) {
-          _webSets[idx] = s;
-        } else {
-          _webSets.add(s);
-        }
-      }
-      return;
-    }
 
     final batch = db.batch();
     for (final s in sets) {
@@ -624,9 +577,6 @@ class AppDatabase {
   /// Mengambil semua set dalam satu sesi latihan
   Future<List<WorkoutSetEntity>> getSetsForSession(String sessionId) async {
     final db = await database;
-    if (db == null) {
-      return _webSets.where((s) => s.sessionId == sessionId).toList();
-    }
 
     final maps = await db.query(
       DatabaseTables.workoutSets,
@@ -641,15 +591,6 @@ class AppDatabase {
   Future<Set<int>> getCompletedDayNumbers([String? programId]) async {
     final completedDays = <int>{};
     final db = await database;
-    if (db == null) {
-      for (final s in _webSessions) {
-        if ((programId == null || s.programId == programId) &&
-            s.status == WorkoutSessionStatus.completed) {
-          completedDays.add(s.programDayId);
-        }
-      }
-      return completedDays;
-    }
 
     final rows = await db.query(
       DatabaseTables.workoutSessions,
@@ -673,14 +614,6 @@ class AppDatabase {
     String programId,
   ) async {
     final db = await database;
-    if (db == null) {
-      final sessions =
-          _webSessions
-              .where((session) => session.programId == programId)
-              .toList()
-            ..sort((a, b) => a.scheduledDate.compareTo(b.scheduledDate));
-      return sessions;
-    }
 
     final rows = await db.query(
       DatabaseTables.workoutSessions,
@@ -695,12 +628,6 @@ class AppDatabase {
   /// Total sesi yang selesai secara keseluruhan (PRG-01)
   Future<int> getCompletedSessionsCount() async {
     final db = await database;
-    if (db == null) {
-      final count = _webSessions
-          .where((s) => s.status == WorkoutSessionStatus.completed)
-          .length;
-      return count;
-    }
 
     final result = await db.rawQuery(
       'SELECT COUNT(*) as count FROM ${DatabaseTables.workoutSessions} WHERE status = ?',
@@ -713,21 +640,6 @@ class AppDatabase {
   /// Total sesi yang selesai pada minggu ini
   Future<int> getThisWeekCompletedCount() async {
     final db = await database;
-    if (db == null) {
-      final now = DateTime.now();
-      final weekStart = DateTime(
-        now.year,
-        now.month,
-        now.day,
-      ).subtract(Duration(days: now.weekday - 1));
-      return _webSessions
-          .where(
-            (session) =>
-                session.status == WorkoutSessionStatus.completed &&
-                !session.startedAt.isBefore(weekStart),
-          )
-          .length;
-    }
 
     final now = DateTime.now();
     final weekStart = now.subtract(Duration(days: now.weekday - 1));
@@ -750,16 +662,6 @@ class AppDatabase {
     int limit = 10,
   }) async {
     final db = await database;
-    if (db == null) {
-      return _webSessions
-          .where(
-            (s) =>
-                s.status == WorkoutSessionStatus.completed ||
-                s.status == WorkoutSessionStatus.incomplete,
-          )
-          .take(limit)
-          .toList();
-    }
 
     final maps = await db.query(
       DatabaseTables.workoutSessions,
@@ -780,18 +682,6 @@ class AppDatabase {
 
   Future<void> recordBodyWeight(double weightKg) async {
     final db = await database;
-    if (db == null) {
-      _webMeasurements.add(
-        BodyMeasurementEntity(
-          id: 'weight_${DateTime.now().millisecondsSinceEpoch}',
-          value: weightKg,
-          recordedAt: DateTime.now(),
-        ),
-      );
-      final p = await getUserProfile();
-      await saveUserProfile(p.copyWith(currentWeightKg: weightKg));
-      return;
-    }
 
     final measurement = BodyMeasurementEntity(
       id: 'weight_${DateTime.now().millisecondsSinceEpoch}',
@@ -813,9 +703,6 @@ class AppDatabase {
 
   Future<double> getLatestWeight() async {
     final db = await database;
-    if (db == null) {
-      return _webProfile?.currentWeightKg ?? 67.5;
-    }
 
     final maps = await db.query(
       DatabaseTables.bodyMeasurements,
@@ -833,13 +720,6 @@ class AppDatabase {
 
   Future<List<BodyMeasurementEntity>> getWeightHistory() async {
     final db = await database;
-    if (db == null) {
-      final list = _webMeasurements
-          .where((m) => m.measurementType == 'weight')
-          .toList();
-      list.sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
-      return list;
-    }
 
     final maps = await db.query(
       DatabaseTables.bodyMeasurements,
@@ -855,14 +735,8 @@ class AppDatabase {
   // MULTI-PROGRAM & ANALYTICS OPERATIONS
   // ==========================================
 
-  String _webActiveProgramId = '';
-
   Future<String> getActiveProgramId() async {
     final db = await database;
-    if (db == null) {
-      if (_webActiveProgramId.isNotEmpty) return _webActiveProgramId;
-      return _webActiveProgram?.id ?? '';
-    }
 
     final maps = await db.query(
       DatabaseTables.userPrograms,
@@ -892,10 +766,6 @@ class AppDatabase {
 
   Future<void> setActiveProgramId(String programId) async {
     final db = await database;
-    if (db == null) {
-      _webActiveProgramId = programId;
-      return;
-    }
 
     // Set yang lama menjadi paused
     await db.update(
@@ -922,11 +792,6 @@ class AppDatabase {
   /// Menghitung total kalori terbakar dari semua sesi latihan yang selesai
   Future<int> getTotalCaloriesBurned() async {
     final db = await database;
-    if (db == null) {
-      return _webSessions
-          .where((s) => s.status == WorkoutSessionStatus.completed)
-          .fold<int>(0, (sum, s) => sum + s.caloriesBurned);
-    }
 
     final result = await db.rawQuery(
       'SELECT SUM(calories_burned) as total FROM ${DatabaseTables.workoutSessions} WHERE status = ?',
@@ -939,9 +804,6 @@ class AppDatabase {
 
   /// Menghitung streak hari latihan beruntun
   Future<int> getCurrentStreak() async {
-    final db = await database;
-    if (db == null) return 0;
-
     final sessions = await getRecentWorkoutSessions(limit: 30);
     final completedSessions = sessions
         .where((s) => s.status == WorkoutSessionStatus.completed)
@@ -998,7 +860,6 @@ class AppDatabase {
     };
 
     final db = await database;
-    if (db == null) return weekMap;
 
     try {
       final now = DateTime.now();
@@ -1031,7 +892,6 @@ class AppDatabase {
   /// Mengambil akumulasi volume latihan mingguan (Sets & Reps) per movement pattern (Fase 5)
   Future<List<Map<String, dynamic>>> getWeeklyMovementVolume() async {
     final db = await database;
-    if (db == null) return [];
 
     try {
       final now = DateTime.now();
@@ -1067,7 +927,6 @@ class AppDatabase {
     int limit = 5,
   }) async {
     final db = await database;
-    if (db == null) return _webProgressionDecisions.take(limit).toList();
 
     final results = await db.query(
       DatabaseTables.progressionDecisions,
@@ -1084,7 +943,6 @@ class AppDatabase {
 
   Future<List<ExerciseEntity>> getAllExercises() async {
     final db = await database;
-    if (db == null) return _webExercises;
 
     final maps = await db.query(DatabaseTables.exercises);
     return maps.map((m) => ExerciseEntity.fromMap(m)).toList();
@@ -1092,13 +950,6 @@ class AppDatabase {
 
   Future<ExerciseEntity?> getExerciseById(String id) async {
     final db = await database;
-    if (db == null) {
-      try {
-        return _webExercises.firstWhere((e) => e.id == id);
-      } catch (_) {
-        return null;
-      }
-    }
 
     final maps = await db.query(
       DatabaseTables.exercises,
@@ -1112,7 +963,6 @@ class AppDatabase {
 
   Future<int> getExerciseCount() async {
     final db = await database;
-    if (db == null) return _webExercises.length;
 
     final result = await db.rawQuery(
       'SELECT COUNT(*) as count FROM ${DatabaseTables.exercises}',
@@ -1122,13 +972,6 @@ class AppDatabase {
 
   Future<void> insertExercises(List<ExerciseEntity> exercises) async {
     final db = await database;
-    if (db == null) {
-      for (final ex in exercises) {
-        _webExercises.removeWhere((e) => e.id == ex.id);
-        _webExercises.add(ex);
-      }
-      return;
-    }
 
     await db.transaction((txn) async {
       for (final exercise in exercises) {
@@ -1214,40 +1057,6 @@ class AppDatabase {
 
   Future<void> toggleExerciseFavorite(String id, bool isFavorite) async {
     final db = await database;
-    if (db == null) {
-      final idx = _webExercises.indexWhere((e) => e.id == id);
-      if (idx != -1) {
-        final existing = _webExercises[idx];
-        _webExercises[idx] = ExerciseEntity(
-          id: existing.id,
-          nameId: existing.nameId,
-          nameEn: existing.nameEn,
-          category: existing.category,
-          stage: existing.stage,
-          difficulty: existing.difficulty,
-          trackingType: existing.trackingType,
-          primaryMusclesJson: existing.primaryMusclesJson,
-          stabilizerMusclesJson: existing.stabilizerMusclesJson,
-          stepsIdJson: existing.stepsIdJson,
-          stepsEnJson: existing.stepsEnJson,
-          commonMistakesIdJson: existing.commonMistakesIdJson,
-          commonMistakesEnJson: existing.commonMistakesEnJson,
-          breathingTipsId: existing.breathingTipsId,
-          breathingTipsEn: existing.breathingTipsEn,
-          startPoseAsset: existing.startPoseAsset,
-          endPoseAsset: existing.endPoseAsset,
-          animationAsset: existing.animationAsset,
-          videoUrl: existing.videoUrl,
-          thumbnailUrl: existing.thumbnailUrl,
-          isCustom: existing.isCustom,
-          isFavorite: isFavorite,
-          createdByUserId: existing.createdByUserId,
-          createdAt: existing.createdAt,
-          updatedAt: DateTime.now(),
-        );
-      }
-      return;
-    }
 
     await db.update(
       DatabaseTables.exercises,
@@ -1270,14 +1079,6 @@ class AppDatabase {
     required List<ProgramSessionDetail> sessions,
   }) async {
     final db = await database;
-    if (db == null) {
-      _webActiveProgram = program;
-      _webActiveProgramId = program.id;
-      _webProgramSessionDetails.clear();
-      _webProgramSessionDetails.addAll(sessions);
-      AppDataSync.instance.notifyDataChanged();
-      return;
-    }
 
     final batch = db.batch();
 
@@ -1338,7 +1139,6 @@ class AppDatabase {
   /// Keberadaan program tersimpan menjadi sumber kebenaran yang persisten.
   Future<bool> hasCompletedOnboarding() async {
     final db = await database;
-    if (db == null) return _webActiveProgram != null;
 
     final result = await db.query(
       DatabaseTables.trainingPrograms,
@@ -1354,7 +1154,6 @@ class AppDatabase {
   /// Mengambil program yang sedang aktif untuk user
   Future<TrainingProgramEntity?> getActiveTrainingProgram(String userId) async {
     final db = await database;
-    if (db == null) return _webActiveProgram;
 
     final result = await db.query(
       DatabaseTables.trainingPrograms,
@@ -1372,16 +1171,6 @@ class AppDatabase {
     String programId,
   ) async {
     final db = await database;
-    if (db == null) {
-      final matches = _webProgramSessionDetails
-          .where((d) => d.session.programId == programId)
-          .map((d) => d.session)
-          .toList();
-      matches.sort((a, b) => a.dayNumber.compareTo(b.dayNumber));
-      return matches.isNotEmpty
-          ? matches
-          : _webProgramSessionDetails.map((d) => d.session).toList();
-    }
 
     final result = await db.query(
       DatabaseTables.programSessions,
@@ -1398,17 +1187,6 @@ class AppDatabase {
     String programSessionId,
   ) async {
     final db = await database;
-    if (db == null) {
-      try {
-        return _webProgramSessionDetails.firstWhere(
-          (d) => d.session.id == programSessionId,
-        );
-      } catch (_) {
-        return _webProgramSessionDetails.isNotEmpty
-            ? _webProgramSessionDetails.first
-            : null;
-      }
-    }
 
     // 1. Ambil data sesi
     final sessionRows = await db.query(
@@ -1469,11 +1247,6 @@ class AppDatabase {
     ProgressionDecisionEntity decision,
   ) async {
     final db = await database;
-    if (db == null) {
-      _webProgressionDecisions.removeWhere((d) => d.id == decision.id);
-      _webProgressionDecisions.add(decision);
-      return;
-    }
 
     await db.insert(
       DatabaseTables.progressionDecisions,
@@ -1488,14 +1261,6 @@ class AppDatabase {
     String userId = 'default_user',
   }) async {
     final db = await database;
-    if (db == null) {
-      final matches =
-          _webProgressionDecisions
-              .where((d) => d.exerciseId == exerciseId && d.userId == userId)
-              .toList()
-            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      return matches.isNotEmpty ? matches.first : null;
-    }
 
     final results = await db.query(
       DatabaseTables.progressionDecisions,
@@ -1516,14 +1281,6 @@ class AppDatabase {
     int limit = 10,
   }) async {
     final db = await database;
-    if (db == null) {
-      final matches =
-          _webProgressionDecisions
-              .where((d) => d.exerciseId == exerciseId && d.userId == userId)
-              .toList()
-            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      return matches.take(limit).toList();
-    }
 
     final results = await db.query(
       DatabaseTables.progressionDecisions,
@@ -1539,7 +1296,6 @@ class AppDatabase {
   /// Mendapatkan id variasi latihan berikutnya dari progression ladder
   Future<String?> getNextExerciseInProgression(String exerciseId) async {
     final db = await database;
-    if (db == null) return null;
 
     final results = await db.query(
       DatabaseTables.exerciseProgressions,
@@ -1555,7 +1311,6 @@ class AppDatabase {
   /// Mendapatkan id variasi latihan sebelumnya (untuk regresi) dari progression ladder
   Future<String?> getPreviousExerciseInProgression(String exerciseId) async {
     final db = await database;
-    if (db == null) return null;
 
     final results = await db.query(
       DatabaseTables.exerciseProgressions,
@@ -1578,20 +1333,7 @@ class AppDatabase {
   /// destructive and currently has no confirmation flow in the UI.
   Future<void> clearAllLocalData() async {
     final now = DateTime.now();
-
-    // Reset the in-memory guest state while retaining the downloaded exercise
-    // catalog, which is shared master data rather than personal user data.
-    _webSessions.clear();
-    _webSets.clear();
-    _webMeasurements.clear();
-    _webActiveProgram = null;
-    _webProgramSessionDetails.clear();
-    _webProgressionDecisions.clear();
-    _webProfile = _createDefaultUser(now);
-    _webSettings = UserSettingsEntity(updatedAt: now);
-
     final db = await database;
-    if (db == null) return;
 
     await db.transaction((txn) async {
       // Delete dependent records first. Keep the local root user so resetting
