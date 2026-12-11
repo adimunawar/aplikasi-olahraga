@@ -26,7 +26,7 @@ void main() {
 
   tearDown(() async {
     final database = await AppDatabase.instance.database;
-    await database?.close();
+    await database.close();
     await databaseDirectory.delete(recursive: true);
   });
 
@@ -36,7 +36,7 @@ void main() {
       final appDatabase = AppDatabase.instance;
       final database = await appDatabase.database;
       expect(database, isNotNull);
-      final db = database!;
+      final db = database;
 
       final now = DateTime.utc(2026, 12, 1);
       final profile = await appDatabase.getUserProfile();
