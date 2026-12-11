@@ -203,5 +203,28 @@ void main() {
       expect(controller.state.dataSync, isTrue);
       expect((await repo.getUserProfile()).unitPreference, 'imperial');
     });
+
+    test('updateAppSettings meneruskan label tema ke onThemeChanged', () async {
+      final repo = _FakeUserProfileRepository();
+      String? pushedTheme;
+      final controller = ProfileController(
+        repository: repo,
+        onThemeChanged: (theme) async => pushedTheme = theme,
+      );
+      await controller.loadProfile();
+
+      await controller.updateAppSettings(
+        language: 'English',
+        theme: 'System Default',
+        units: 'Metric (kg, cm)',
+        hapticFeedback: true,
+        soundEffects: true,
+        dataSync: false,
+      );
+
+      expect(pushedTheme, 'System Default');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('pref_theme'), 'System Default');
+    });
   });
 }

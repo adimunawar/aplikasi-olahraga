@@ -143,8 +143,8 @@ class HomeScreen extends ConsumerWidget {
                 // 2. Goal Progress Card (Mockup 1:1)
                 GoalProgressCard(
                   goalTitle: 'Goal: ${state.programTitle}',
-                  targetWeightKg: profile?.targetWeightKg ?? 82.0,
-                  currentWeightKg: profile?.currentWeightKg ?? 75.8,
+                  targetWeightKg: profile?.targetWeightKg,
+                  currentWeightKg: profile?.currentWeightKg,
                   totalWeeks: state.totalWeeks,
                   currentWeek: state.currentWeek,
                   onTap: onNavigateToProgress,

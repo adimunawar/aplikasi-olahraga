@@ -10,7 +10,7 @@ import '../../../../../core/theme/app_typography.dart';
 class StreakCard extends StatelessWidget {
   final int streakDays;
 
-  const StreakCard({super.key, this.streakDays = 3});
+  const StreakCard({super.key, this.streakDays = 0});
 
   @override
   Widget build(BuildContext context) {
