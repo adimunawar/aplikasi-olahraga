@@ -1,0 +1,349 @@
+[
+  {
+    "id": "wall_push_up",
+    "name": { "id": "Wall Push Up", "en": "Wall Push Up" },
+    "category": "push",
+    "difficulty": "beginner",
+    "tracking_type": "reps",
+    "movement_pattern": "horizontal_push",
+    "equipments": ["none"],
+    "primary_muscles": [
+      { "id": "Dada", "en": "Chest" }
+    ],
+    "stabilizer_muscles": [
+      { "id": "Trisep", "en": "Triceps" },
+      { "id": "Bahu Depan", "en": "Front Delts" }
+    ],
+    "steps": {
+      "id": ["Berdiri menghadap dinding, letakkan telapak tangan sejajar dada.", "Tekuk siku untuk dekatkan badan ke dinding.", "Dorong kembali hingga lengan lurus."],
+      "en": ["Stand facing a wall with palms at chest height.", "Bend the elbows to bring the body toward the wall.", "Push back until the arms are straight."]
+    },
+    "common_mistakes": {
+      "id": ["Pinggul turun saat mendorong."],
+      "en": ["Letting the hips sag while pressing."]
+    },
+    "breathing": { "id": "Tarik napas saat turun, buang saat mendorong.", "en": "Inhale on the way down, exhale as you push." },
+    "variations": { "easier": [], "harder": ["incline_push_up"] },
+    "media": { "start_pose": "", "end_pose": "" }
+  },
+  {
+    "id": "incline_push_up",
+    "name": { "id": "Incline Push Up", "en": "Incline Push Up" },
+    "category": "push",
+    "difficulty": "beginner",
+    "tracking_type": "reps",
+    "movement_pattern": "horizontal_push",
+    "equipments": ["none"],
+    "primary_muscles": [
+      { "id": "Dada", "en": "Chest" }
+    ],
+    "stabilizer_muscles": [
+      { "id": "Trisep", "en": "Triceps" },
+      { "id": "Core", "en": "Core" }
+    ],
+    "steps": {
+      "id": ["Letakkan tangan di permukaan yang lebih tinggi dari lantai.", "Turunkan dada ke arah permukaan.", "Dorong kembali ke posisi awal."],
+      "en": ["Place your hands on a surface higher than the floor.", "Lower your chest toward the surface.", "Push back up to the start."]
+    },
+    "common_mistakes": {
+      "id": ["Pinggul terangkat terlalu tinggi."],
+      "en": ["Hips lifted too high."]
+    },
+    "breathing": { "id": "Tarik napas saat turun, buang saat mendorong.", "en": "Inhale on the way down, exhale as you push." },
+    "variations": { "easier": ["wall_push_up"], "harder": ["knee_push_up"] },
+    "media": { "start_pose": "", "end_pose": "" }
+  },
+  {
+    "id": "knee_push_up",
+    "name": { "id": "Knee Push Up", "en": "Knee Push Up" },
+    "category": "push",
+    "difficulty": "beginner",
+    "tracking_type": "reps",
+    "movement_pattern": "horizontal_push",
+    "equipments": ["none"],
+    "primary_muscles": [
+      { "id": "Dada", "en": "Chest" }
+    ],
+    "stabilizer_muscles": [
+      { "id": "Trisep", "en": "Triceps" },
+      { "id": "Core", "en": "Core" }
+    ],
+    "steps": {
+      "id": ["Mulai dari posisi plank dengan lutut di lantai.", "Turunkan dada mendekati lantai.", "Dorong kembali hingga lengan lurus."],
+      "en": ["Start in a plank with your knees on the floor.", "Lower your chest toward the floor.", "Push back up until the arms are straight."]
+    },
+    "common_mistakes": {
+      "id": ["Pinggul naik atau turun saat bergerak."],
+      "en": ["Hips rising or sinking while moving."]
+    },
+    "breathing": { "id": "Tarik napas saat turun, buang saat mendorong.", "en": "Inhale on the way down, exhale as you push." },
+    "variations": { "easier": ["incline_push_up"], "harder": ["push_up"] },
+    "media": { "start_pose": "", "end_pose": "" }
+  },
+  {
+    "id": "push_up",
+    "name": { "id": "Push Up", "en": "Push Up" },
+    "category": "push",
+    "difficulty": "intermediate",
+    "tracking_type": "reps",
+    "movement_pattern": "horizontal_push",
+    "equipments": ["none"],
+    "primary_muscles": [
+      { "id": "Dada", "en": "Chest" }
+    ],
+    "stabilizer_muscles": [
+      { "id": "Trisep", "en": "Triceps" },
+      { "id": "Core", "en": "Core" }
+    ],
+    "steps": {
+      "id": ["Mulai dari posisi plank dengan lengan lurus.", "Turunkan badan hingga siku sekitar 90 derajat.", "Dorong kembali hingga lengan lurus."],
+      "en": ["Start in a high plank with straight arms.", "Lower your body until the elbows are about 90 degrees.", "Push back up until the arms are straight."]
+    },
+    "common_mistakes": {
+      "id": ["Siku melebar keluar berlebihan.", "Pinggul turun."],
+      "en": ["Elbows flaring out too far.", "Hips sagging."]
+    },
+    "breathing": { "id": "Tarik napas saat turun, buang saat mendorong.", "en": "Inhale on the way down, exhale as you push." },
+    "variations": { "easier": ["knee_push_up"], "harder": ["diamond_push_up"] },
+    "media": { "start_pose": "", "end_pose": "" }
+  },
+  {
+    "id": "diamond_push_up",
+    "name": { "id": "Diamond Push Up", "en": "Diamond Push Up" },
+    "category": "push",
+    "difficulty": "advanced",
+    "tracking_type": "reps",
+    "movement_pattern": "horizontal_push",
+    "equipments": ["none"],
+    "primary_muscles": [
+      { "id": "Trisep", "en": "Triceps" },
+      { "id": "Dada", "en": "Chest" }
+    ],
+    "stabilizer_muscles": [
+      { "id": "Core", "en": "Core" }
+    ],
+    "steps": {
+      "id": ["Tempatkan tangan membentuk segitiga di bawah dada.", "Turunkan badan dengan siku rapat.", "Dorong kembali hingga lengan lurus."],
+      "en": ["Place your hands in a triangle under your chest.", "Lower your body keeping the elbows close.", "Push back up until the arms are straight."]
+    },
+    "common_mistakes": {
+      "id": ["Siku terbuka keluar."],
+      "en": ["Elbows drifting outward."]
+    },
+    "breathing": { "id": "Tarik napas saat turun, buang saat mendorong.", "en": "Inhale on the way down, exhale as you push." },
+    "variations": { "easier": ["push_up"], "harder": ["archer_push_up"] },
+    "media": { "start_pose": "", "end_pose": "" }
+  },
+  {
+    "id": "archer_push_up",
+    "name": { "id": "Archer Push Up", "en": "Archer Push Up" },
+    "category": "push",
+    "difficulty": "advanced",
+    "tracking_type": "reps",
+    "movement_pattern": "horizontal_push",
+    "equipments": ["none"],
+    "primary_muscles": [
+      { "id": "Dada", "en": "Chest" }
+    ],
+    "stabilizer_muscles": [
+      { "id": "Trisep", "en": "Triceps" },
+      { "id": "Core", "en": "Core" }
+    ],
+    "steps": {
+      "id": ["Buka tangan lebih lebar dari bahu.", "Tekuk satu siku hingga badan turun ke sisi itu.", "Dorong kembali, lalu ulangi ke sisi lain."],
+      "en": ["Set your hands wider than shoulder width.", "Bend one elbow and lower toward that side.", "Push back up, then alternate sides."]
+    },
+    "common_mistakes": {
+      "id": ["Pinggul berputar berlebihan."],
+      "en": ["Excessive hip rotation."]
+    },
+    "breathing": { "id": "Tarik napas saat turun, buang saat mendorong.", "en": "Inhale on the way down, exhale as you push." },
+    "variations": { "easier": ["diamond_push_up"], "harder": [] },
+    "media": { "start_pose": "", "end_pose": "" }
+  },
+  {
+    "id": "squat",
+    "name": { "id": "Bodyweight Squat", "en": "Bodyweight Squat" },
+    "category": "legs",
+    "difficulty": "beginner",
+    "tracking_type": "reps",
+    "movement_pattern": "squat",
+    "equipments": ["none"],
+    "primary_muscles": [
+      { "id": "Paha Depan", "en": "Quadriceps" },
+      { "id": "Bokong", "en": "Glutes" }
+    ],
+    "stabilizer_muscles": [
+      { "id": "Core", "en": "Core" }
+    ],
+    "steps": {
+      "id": ["Berdiri dengan kaki searah bahu.", "Tekuk lutut dan dorong pinggul ke belakang.", "Berdiri kembali ke posisi awal."],
+      "en": ["Stand with feet shoulder width apart.", "Bend your knees and push your hips back.", "Stand back up to the start."]
+    },
+    "common_mistakes": {
+      "id": ["Lutut masuk ke dalam.", "Tumit terangkat."],
+      "en": ["Knees caving inward.", "Heels lifting off the floor."]
+    },
+    "breathing": { "id": "Tarik napas saat turun, buang saat berdiri.", "en": "Inhale on the way down, exhale as you stand." },
+    "variations": { "easier": [], "harder": ["split_squat"] },
+    "media": { "start_pose": "", "end_pose": "" }
+  },
+  {
+    "id": "split_squat",
+    "name": { "id": "Split Squat", "en": "Split Squat" },
+    "category": "legs",
+    "difficulty": "intermediate",
+    "tracking_type": "reps",
+    "movement_pattern": "lunge",
+    "equipments": ["none"],
+    "primary_muscles": [
+      { "id": "Paha Depan", "en": "Quadriceps" },
+      { "id": "Bokong", "en": "Glutes" }
+    ],
+    "stabilizer_muscles": [
+      { "id": "Core", "en": "Core" }
+    ],
+    "steps": {
+      "id": ["Langkahkan satu kaki ke depan.", "Turunkan lutut belakang mendekati lantai.", "Dorong kembali ke posisi awal, lalu ganti kaki."],
+      "en": ["Step one foot forward into a split stance.", "Lower the back knee toward the floor.", "Push back up, then switch legs."]
+    },
+    "common_mistakes": {
+      "id": ["Lutut depan melampaui ujung kaki terlalu jauh."],
+      "en": ["Front knee traveling too far past the toes."]
+    },
+    "breathing": { "id": "Tarik napas saat turun, buang saat mendorong.", "en": "Inhale on the way down, exhale as you push." },
+    "variations": { "easier": ["squat"], "harder": [] },
+    "media": { "start_pose": "", "end_pose": "" }
+  },
+  {
+    "id": "glute_bridge",
+    "name": { "id": "Glute Bridge", "en": "Glute Bridge" },
+    "category": "legs",
+    "difficulty": "beginner",
+    "tracking_type": "reps",
+    "movement_pattern": "hinge",
+    "equipments": ["none"],
+    "primary_muscles": [
+      { "id": "Bokong", "en": "Glutes" }
+    ],
+    "stabilizer_muscles": [
+      { "id": "Core", "en": "Core" },
+      { "id": "Hamstring", "en": "Hamstrings" }
+    ],
+    "steps": {
+      "id": ["Berbaring telentang dengan lutut tertekuk.", "Angkat pinggul hingga badan membentuk garis lurus.", "Turunkan kembali perlahan."],
+      "en": ["Lie on your back with knees bent.", "Lift your hips until the body forms a straight line.", "Lower back down slowly."]
+    },
+    "common_mistakes": {
+      "id": ["Punggung bawah melengkung berlebihan."],
+      "en": ["Overarching the lower back."]
+    },
+    "breathing": { "id": "Buang napas saat mengangkat pinggul.", "en": "Exhale as you lift your hips." },
+    "variations": { "easier": [], "harder": [] },
+    "media": { "start_pose": "", "end_pose": "" }
+  },
+  {
+    "id": "calf_raise",
+    "name": { "id": "Calf Raise", "en": "Calf Raise" },
+    "category": "legs",
+    "difficulty": "beginner",
+    "tracking_type": "reps",
+    "movement_pattern": "calf",
+    "equipments": ["none"],
+    "primary_muscles": [
+      { "id": "Betis", "en": "Calves" }
+    ],
+    "stabilizer_muscles": [],
+    "steps": {
+      "id": ["Berdiri tegak, tangan bisa bersandar ke dinding.", "Angkat tumit setinggi mungkin.", "Turunkan perlahan kembali ke lantai."],
+      "en": ["Stand tall, using a wall for balance if needed.", "Raise your heels as high as possible.", "Lower slowly back to the floor."]
+    },
+    "common_mistakes": {
+      "id": ["Mengayun dan tidak dikontrol."],
+      "en": ["Bouncing instead of controlled reps."]
+    },
+    "breathing": { "id": "Buang napas saat mengangkat tumit.", "en": "Exhale as you raise your heels." },
+    "variations": { "easier": [], "harder": [] },
+    "media": { "start_pose": "", "end_pose": "" }
+  },
+  {
+    "id": "doorframe_row",
+    "name": { "id": "Doorframe Row", "en": "Doorframe Row" },
+    "category": "pull",
+    "difficulty": "beginner",
+    "tracking_type": "reps",
+    "movement_pattern": "horizontal_pull",
+    "equipments": ["doorframe"],
+    "primary_muscles": [
+      { "id": "Punggung", "en": "Back" }
+    ],
+    "stabilizer_muscles": [
+      { "id": "Bisep", "en": "Biceps" }
+    ],
+    "steps": {
+      "id": ["Pegang kusen pintu dengan kedua tangan.", "Tarik badan ke arah kusen tanpa mengayun.", "Turunkan kembali perlahan."],
+      "en": ["Grip the doorframe with both hands.", "Pull your body toward the frame without swinging.", "Lower back down slowly."]
+    },
+    "common_mistakes": {
+      "id": ["Menggunakan momentum kaki."],
+      "en": ["Using leg momentum."]
+    },
+    "breathing": { "id": "Buang napas saat menarik.", "en": "Exhale as you pull." },
+    "variations": { "easier": [], "harder": [] },
+    "media": { "start_pose": "", "end_pose": "" }
+  },
+  {
+    "id": "plank",
+    "name": { "id": "Plank", "en": "Plank" },
+    "category": "core",
+    "difficulty": "beginner",
+    "tracking_type": "duration",
+    "movement_pattern": "core",
+    "equipments": ["none"],
+    "primary_muscles": [
+      { "id": "Core", "en": "Core" }
+    ],
+    "stabilizer_muscles": [
+      { "id": "Bahu", "en": "Shoulders" },
+      { "id": "Bokong", "en": "Glutes" }
+    ],
+    "steps": {
+      "id": ["Bertumpu pada lengan dan ujung kaki.", "Jaga badan membentuk garis lurus.", "Tahan posisi sesuai waktu target."],
+      "en": ["Support your body on your forearms and toes.", "Keep your body in a straight line.", "Hold for the target time."]
+    },
+    "common_mistakes": {
+      "id": ["Pinggul turun atau terangkat."],
+      "en": ["Hips sagging or piking up."]
+    },
+    "breathing": { "id": "Bernapas tenang dan stabil.", "en": "Breathe slowly and steadily." },
+    "variations": { "easier": [], "harder": [] },
+    "media": { "start_pose": "", "end_pose": "" }
+  },
+  {
+    "id": "mountain_climber",
+    "name": { "id": "Mountain Climber", "en": "Mountain Climber" },
+    "category": "core",
+    "difficulty": "intermediate",
+    "tracking_type": "duration",
+    "movement_pattern": "core",
+    "equipments": ["none"],
+    "primary_muscles": [
+      { "id": "Core", "en": "Core" }
+    ],
+    "stabilizer_muscles": [
+      { "id": "Bahu", "en": "Shoulders" },
+      { "id": "Paha Depan", "en": "Quadriceps" }
+    ],
+    "steps": {
+      "id": ["Mulai dari posisi plank tinggi.", "Tarik lutut bergantian ke arah dada dengan cepat.", "Jaga pinggul tetap rendah."],
+      "en": ["Start in a high plank.", "Drive your knees toward your chest alternately.", "Keep your hips low."]
+    },
+    "common_mistakes": {
+      "id": ["Pinggul terangkat tinggi.", "Bahu mundur melewati tangan."],
+      "en": ["Hips riding high.", "Shoulders drifting behind the hands."]
+    },
+    "breathing": { "id": "Bernapas cepat dan ritmis.", "en": "Breathe quickly and rhythmically." },
+    "variations": { "easier": [], "harder": [] },
+    "media": { "start_pose": "", "end_pose": "" }
+  }
+]
