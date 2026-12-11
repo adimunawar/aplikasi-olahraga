@@ -202,7 +202,7 @@ void main() {
     final database = await AppDatabase.instance.database;
 
     expect(database, isNotNull);
-    expect(await database!.getVersion(), 3);
+    expect(await database.getVersion(), 3);
 
     final profiles = await database.query('user_profiles');
     expect(profiles, hasLength(1));
