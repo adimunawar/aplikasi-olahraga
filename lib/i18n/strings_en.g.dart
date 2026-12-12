@@ -1036,6 +1036,9 @@ class _Translations$onboarding$creating$en
     'Selecting the best exercises',
     'Building your weekly plan',
   ];
+  @override
+  late final _Translations$onboarding$creating$errors$en errors =
+      _Translations$onboarding$creating$errors$en._(_root);
 }
 
 // Path: onboarding.ready
@@ -2152,6 +2155,27 @@ class _Translations$onboarding$limitations$options$5$en
   String get label => 'Other';
 }
 
+// Path: onboarding.creating.errors
+class _Translations$onboarding$creating$errors$en
+    extends Translations$onboarding$creating$errors$id {
+  _Translations$onboarding$creating$errors$en._(TranslationsEn root)
+    : this._root = root,
+      super.internal(root);
+
+  final TranslationsEn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get catalogEmpty =>
+      'The exercise catalog came back empty, so no plan can be built yet. Check the connection or the catalog source, then try again.';
+  @override
+  String missingExercise({required Object id}) =>
+      'The exercise "${id}" is missing from the exercise catalog, so this plan cannot be built. Sync the catalog, then try again.';
+  @override
+  String generationFailed({required Object detail}) =>
+      'Something went wrong while building the plan. Try again; if it keeps failing, send this detail to the team: ${detail}';
+}
+
 // Path: onboarding.ready.program
 class _Translations$onboarding$ready$program$en
     extends Translations$onboarding$ready$program$id {
@@ -2768,6 +2792,13 @@ extension on TranslationsEn {
       'onboarding.creating.steps.1' => 'Calculating training volume',
       'onboarding.creating.steps.2' => 'Selecting the best exercises',
       'onboarding.creating.steps.3' => 'Building your weekly plan',
+      'onboarding.creating.errors.catalogEmpty' => 'The exercise catalog came back empty, so no plan can be built yet. Check the connection or the catalog source, then try again.',
+      'onboarding.creating.errors.missingExercise' => ({
+        required Object id,
+      }) => 'The exercise "${id}" is missing from the exercise catalog, so this plan cannot be built. Sync the catalog, then try again.',
+      'onboarding.creating.errors.generationFailed' => ({
+        required Object detail,
+      }) => 'Something went wrong while building the plan. Try again; if it keeps failing, send this detail to the team: ${detail}',
       'onboarding.ready.title' => 'Your plan is ready! 🎉',
       'onboarding.ready.subtitle' =>
         'A personalized program based on\nyour goal, profile, and preferences.',
