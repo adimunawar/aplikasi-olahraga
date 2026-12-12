@@ -4,8 +4,10 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/notifications/reminder_schedule.dart';
 import '../../../../core/theme/app_theme_mode.dart';
 import '../../../program/domain/services/program_week_schedule.dart';
+import '../reminder_scheduler.dart';
 import '../../data/datasources/user_supabase_datasource.dart';
 import '../../data/repositories/user_profile_repository_impl.dart';
 import '../../domain/repositories/user_profile_repository.dart';
@@ -24,6 +26,15 @@ final profileControllerProvider =
         repository: ref.watch(userProfileRepositoryProvider),
         onThemeChanged: (theme) =>
             ref.read(themeModeProvider.notifier).setThemeModeFromLabel(theme),
+        onRemindersChanged: (settings, trainingDays) async {
+          final service = ref.read(reminderNotificationServiceProvider);
+          // Interaksi pengguna: aman meminta izin notifikasi (Android 13+).
+          await service.requestPermissionIfNeeded();
+          await service.syncReminders(
+            settings: settings,
+            trainingDays: trainingDays,
+          );
+        },
       );
     });
 
@@ -34,8 +45,19 @@ class ProfileController extends StateNotifier<ProfileState> {
   /// Dipanggil saat tema profil berubah agar provider tema ikut berubah.
   final Future<void> Function(String theme)? onThemeChanged;
 
-  ProfileController({required this._repository, this.onThemeChanged})
-    : super(const ProfileState()) {
+  /// Dipanggil setelah pengingat disimpan (interaksi pengguna) agar
+  /// notifikasi lokal benar-benar terjadwal.
+  final Future<void> Function(
+    ReminderSettings settings,
+    List<String> trainingDays,
+  )?
+  onRemindersChanged;
+
+  ProfileController({
+    required this._repository,
+    this.onThemeChanged,
+    this.onRemindersChanged,
+  }) : super(const ProfileState()) {
     loadProfile();
   }
 
@@ -321,6 +343,29 @@ class ProfileController extends StateNotifier<ProfileState> {
       await prefs.setBool('pref_rest_day_reminder', restDayReminder);
       await prefs.setBool('pref_progress_checkin', progressCheckin);
       await prefs.setBool('pref_streak_reminder', streakReminder);
+
+      // Pengingat sudah tersimpan: jadwalkan notifikasi lokal. Kegagalan di
+      // sini tidak boleh menggagalkan penyimpanan pengaturan.
+      try {
+        List<String> trainingDays = const [];
+        try {
+          trainingDays = (await _repository.getUserProfile()).availableDays;
+        } catch (_) {
+          // Pakai semua hari sebagai default bila profil tidak terbaca.
+        }
+        await onRemindersChanged?.call(
+          ReminderSettings(
+            workoutReminder: workoutReminder,
+            reminderTime: reminderTime,
+            restDayReminder: restDayReminder,
+            progressCheckin: progressCheckin,
+            streakReminder: streakReminder,
+          ),
+          trainingDays,
+        );
+      } catch (e) {
+        debugPrint('[ProfileController] Gagal menjadwalkan pengingat: $e');
+      }
 
       state = state.copyWith(
         workoutReminder: workoutReminder,

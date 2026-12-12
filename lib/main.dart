@@ -14,6 +14,7 @@ import 'core/localization/app_locale.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/app_theme_mode.dart';
+import 'features/profile/presentation/reminder_scheduler.dart';
 import 'i18n/strings.g.dart';
 
 void main() async {
@@ -48,6 +49,8 @@ void main() async {
 
   // Firebase is optional telemetry; do not delay the local-first UI startup.
   unawaited(FirebaseConfig.initialize());
+  // Jadwalkan ulang pengingat dari preferensi tersimpan (tanpa meminta izin).
+  unawaited(scheduleRemindersAtStartup());
 }
 
 /// Baca status onboarding dari database lokal.
