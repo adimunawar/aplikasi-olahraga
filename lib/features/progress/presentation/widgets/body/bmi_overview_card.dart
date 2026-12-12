@@ -15,8 +15,8 @@ class BmiOverviewCard extends StatelessWidget {
 
   const BmiOverviewCard({
     super.key,
-    this.bmiValue = 19.2,
-    this.statusText = 'Healthy',
+    this.bmiValue = 0,
+    this.statusText = '',
     this.onTap,
   });
 

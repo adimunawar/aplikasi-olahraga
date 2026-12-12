@@ -13,6 +13,7 @@ import 'core/database/app_database.dart';
 import 'core/localization/app_locale.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/app_theme_mode.dart';
 import 'i18n/strings.g.dart';
 
 void main() async {
@@ -20,11 +21,11 @@ void main() async {
   await database_factory.configureDatabaseFactory();
   await SupabaseConfig.initialize();
   await SupabaseConfig.initializeCloudSyncConsent();
-  final hasCompletedOnboarding = await AppDatabase.instance
-      .hasCompletedOnboarding();
+  final hasCompletedOnboarding = await _loadOnboardingState();
   final prefs = await SharedPreferences.getInstance();
   final initialLocale = loadStoredLocale(prefs);
   await applyInitialLocale(initialLocale);
+  final initialThemeMode = loadStoredThemeMode(prefs) ?? kDefaultThemeMode;
 
   runApp(
     TranslationProvider(
@@ -36,6 +37,9 @@ void main() async {
           appLocaleProvider.overrideWith(
             () => AppLocaleController(initial: initialLocale),
           ),
+          themeModeProvider.overrideWith(
+            () => ThemeModeController(initial: initialThemeMode),
+          ),
         ],
         child: const WorkoutApp(),
       ),
@@ -46,6 +50,21 @@ void main() async {
   unawaited(FirebaseConfig.initialize());
 }
 
+/// Baca status onboarding dari database lokal.
+///
+/// Bila database gagal dibuka, aplikasi tetap dijalankan agar layar bisa
+/// menampilkan error state yang jelas (mis. HomeErrorBanner) alih-alih layar
+/// putih/force close; pengguna tidak diam-diam diberi data yang hilang saat
+/// refresh.
+Future<bool> _loadOnboardingState() async {
+  try {
+    return await AppDatabase.instance.hasCompletedOnboarding();
+  } catch (error) {
+    debugPrint('[main] Local database unavailable at startup: $error');
+    return false;
+  }
+}
+
 class WorkoutApp extends ConsumerWidget {
   const WorkoutApp({super.key});
 
@@ -53,13 +72,14 @@ class WorkoutApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final locale = ref.watch(appLocaleProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
       title: Translations.of(context).core.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.dark,
+      themeMode: themeMode,
       locale: locale.flutterLocale,
       supportedLocales: AppLocaleUtils.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

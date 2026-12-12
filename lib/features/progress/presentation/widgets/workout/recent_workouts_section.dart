@@ -4,6 +4,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/widgets/core_widgets.dart';
 import '../../../domain/models/workout_history_item.dart';
+import '../../../../../i18n/strings.g.dart';
 
 /// Section "Recent Workouts" pada Halaman Progress:
 /// - Header: "Recent Workouts" dengan tombol "See All" warna hijau lime
@@ -17,35 +18,42 @@ class RecentWorkoutsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<WorkoutHistoryItem> items =
-        (workouts != null && workouts!.isNotEmpty)
-        ? workouts!
-        : const [
-            WorkoutHistoryItem(
-              id: '1',
-              title: 'Day 2 - Pull',
-              dateText: 'Nov 4, 2026',
-              durationText: '40 minutes',
-              caloriesText: '320 kcal',
-              thumbnailAsset: 'assets/images/Home Workout Push-Up Guide.png',
+    final List<WorkoutHistoryItem> items = workouts ?? const [];
+
+    if (items.isEmpty) {
+      return AppCard(
+        borderRadius: 20,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppSectionHeader.withAction(
+              icon: Icons.calendar_month_outlined,
+              title: 'Recent Workouts',
+              actionText: 'See All',
+              onActionTap: onSeeAll ?? () {},
             ),
-            WorkoutHistoryItem(
-              id: '2',
-              title: 'Day 1 - Push',
-              dateText: 'Nov 3, 2026',
-              durationText: '45 minutes',
-              caloriesText: '380 kcal',
-              thumbnailAsset: 'assets/images/Home Workout Push-Up Guide.png',
+            const SizedBox(height: 14),
+            Text(
+              context.t.core.progress.workout.noRecentWorkouts.title,
+              style: AppTypography.labelLarge.copyWith(
+                fontWeight: FontWeight.w800,
+                fontSize: 14,
+                color: AppColors.darkCharcoal,
+              ),
             ),
-            WorkoutHistoryItem(
-              id: '3',
-              title: 'Day 3 - Legs',
-              dateText: 'Nov 1, 2026',
-              durationText: '35 minutes',
-              caloriesText: '290 kcal',
-              thumbnailAsset: 'assets/images/coach_flex.png',
+            const SizedBox(height: 4),
+            Text(
+              context.t.core.progress.workout.noRecentWorkouts.message,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.neutral500,
+                fontSize: 11.5,
+              ),
             ),
-          ];
+          ],
+        ),
+      );
+    }
 
     return AppCard(
       borderRadius: 20,

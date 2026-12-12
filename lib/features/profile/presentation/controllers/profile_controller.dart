@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/theme/app_theme_mode.dart';
 import '../../../program/domain/services/program_week_schedule.dart';
 import '../../data/datasources/user_supabase_datasource.dart';
 import '../../data/repositories/user_profile_repository_impl.dart';
@@ -21,6 +22,8 @@ final profileControllerProvider =
     StateNotifierProvider<ProfileController, ProfileState>((ref) {
       return ProfileController(
         repository: ref.watch(userProfileRepositoryProvider),
+        onThemeChanged: (theme) =>
+            ref.read(themeModeProvider.notifier).setThemeModeFromLabel(theme),
       );
     });
 
@@ -28,7 +31,11 @@ final profileControllerProvider =
 class ProfileController extends StateNotifier<ProfileState> {
   final UserProfileRepository _repository;
 
-  ProfileController({required this._repository}) : super(const ProfileState()) {
+  /// Dipanggil saat tema profil berubah agar provider tema ikut berubah.
+  final Future<void> Function(String theme)? onThemeChanged;
+
+  ProfileController({required this._repository, this.onThemeChanged})
+    : super(const ProfileState()) {
     loadProfile();
   }
 
@@ -361,6 +368,13 @@ class ProfileController extends StateNotifier<ProfileState> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('pref_language', language);
       await prefs.setString('pref_theme', theme);
+      // Sinkronisasi ke themeModeProvider tidak boleh menggagalkan update
+      // settings: pilihan tema sudah tersimpan di pref_theme.
+      try {
+        await onThemeChanged?.call(theme);
+      } catch (e) {
+        debugPrint('[ProfileController] Gagal sinkron tema: $e');
+      }
       await prefs.setBool('pref_haptic_feedback', hapticFeedback);
       await prefs.setBool('pref_sound_effects', soundEffects);
       await prefs.setBool('pref_data_sync', dataSync);

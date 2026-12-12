@@ -16,11 +16,14 @@ class ProgramProgressBottomCard extends StatelessWidget {
 
   const ProgramProgressBottomCard({
     super.key,
-    this.programTitle = 'Upper Body Strength',
-    this.currentWeek = 3,
-    this.totalWeeks = 8,
-    this.percent = 37,
+    this.programTitle = '',
+    this.currentWeek = 0,
+    this.totalWeeks = 0,
+    this.percent = 0,
   });
+
+  /// False bila belum ada program aktif, sehingga kartu tidak perlu ditampilkan.
+  bool get hasProgram => programTitle.isNotEmpty && totalWeeks > 0;
 
   @override
   Widget build(BuildContext context) {

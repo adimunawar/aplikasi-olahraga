@@ -6,6 +6,7 @@ import '../../../../../core/theme/app_typography.dart';
 /// Top Metrics Summary Card pada Halaman Progress (1:1 sesuai mockup):
 /// - 1 Kartu putih utuh tanpa garis pemisah vertikal
 /// - 3 Metrik: Workouts, Calories, Minutes
+/// - Default 0 sehingga tidak menampilkan angka contoh saat data kosong
 /// - Ikon bulat lime lembut di kiri, teks angka tebal dan label abu-abu di sampingnya
 class TopMetricsSummaryCard extends StatelessWidget {
   final int workoutCount;
@@ -14,9 +15,9 @@ class TopMetricsSummaryCard extends StatelessWidget {
 
   const TopMetricsSummaryCard({
     super.key,
-    this.workoutCount = 10,
-    this.caloriesBurned = 2540,
-    this.totalMinutes = 250,
+    this.workoutCount = 0,
+    this.caloriesBurned = 0,
+    this.totalMinutes = 0,
   });
 
   @override

@@ -26,7 +26,7 @@ void main() {
 
   tearDown(() async {
     final database = await AppDatabase.instance.database;
-    await database?.close();
+    await database.close();
     await databaseDirectory.delete(recursive: true);
   });
 
@@ -38,7 +38,7 @@ void main() {
 
       // Exercise the declared constraints even if the platform connection
       // does not enable SQLite foreign keys by default.
-      await database!.execute('PRAGMA foreign_keys = ON');
+      await database.execute('PRAGMA foreign_keys = ON');
       final foreignKeys = await database.rawQuery('PRAGMA foreign_keys');
       expect(foreignKeys.single.values.single, 1);
 

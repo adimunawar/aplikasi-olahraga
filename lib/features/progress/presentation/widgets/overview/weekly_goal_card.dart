@@ -13,8 +13,8 @@ class WeeklyGoalCard extends StatelessWidget {
 
   const WeeklyGoalCard({
     super.key,
-    this.completedWorkouts = 3,
-    this.targetWorkouts = 4,
+    this.completedWorkouts = 0,
+    this.targetWorkouts = 0,
   });
 
   @override

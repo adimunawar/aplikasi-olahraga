@@ -1,3 +1,5 @@
+import 'package:workout_app/core/theme/app_theme_mode.dart';
+
 /// Immutable state untuk layar Profile dan seluruh sub-halaman editnya
 class ProfileState {
   final String displayName;
@@ -54,7 +56,7 @@ class ProfileState {
     this.progressCheckin = true,
     this.streakReminder = true,
     this.language = 'English',
-    this.theme = 'Light',
+    this.theme = kThemeModeLabelLight,
     this.hapticFeedback = true,
     this.soundEffects = true,
     this.dataSync = true,

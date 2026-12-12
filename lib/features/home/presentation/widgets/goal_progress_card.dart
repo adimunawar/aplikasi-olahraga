@@ -6,8 +6,8 @@ import '../../../../i18n/strings.g.dart';
 /// Kartu Progres Target Utama Pengguna (Mockup 1:1)
 class GoalProgressCard extends StatelessWidget {
   final String goalTitle;
-  final double targetWeightKg;
-  final double currentWeightKg;
+  final double? targetWeightKg;
+  final double? currentWeightKg;
   final int totalWeeks;
   final int currentWeek;
   final VoidCallback? onTap;
@@ -28,6 +28,12 @@ class GoalProgressCard extends StatelessWidget {
     final clampedCurrentWeek = currentWeek.clamp(1, totalWeeks);
     final progressPercent = (clampedCurrentWeek / totalWeeks).clamp(0.0, 1.0);
 
+    // Nilai 0 berarti pengguna belum mencatat berat badan.
+    final bool hasTarget = targetWeightKg != null && targetWeightKg! > 0;
+    final bool hasCurrent = currentWeightKg != null && currentWeightKg! > 0;
+    final double target = hasTarget ? targetWeightKg! : 0;
+    final double current = hasCurrent ? currentWeightKg! : 0;
+
     final normalizedGoal = goalTitle.toLowerCase();
     final isGainGoal =
         normalizedGoal.contains('gain') ||
@@ -37,26 +43,32 @@ class GoalProgressCard extends StatelessWidget {
         normalizedGoal.contains('loss') ||
         normalizedGoal.contains('fat') ||
         normalizedGoal.contains('turun');
-    final hasReachedTarget = isGainGoal
-        ? currentWeightKg >= targetWeightKg
-        : isLossGoal
-        ? currentWeightKg <= targetWeightKg
-        : (currentWeightKg - targetWeightKg).abs() <= 0.5;
-    final remainingToTargetKg = isGainGoal
-        ? (targetWeightKg - currentWeightKg)
-              .clamp(0.0, double.infinity)
-              .toDouble()
-        : isLossGoal
-        ? (currentWeightKg - targetWeightKg)
-              .clamp(0.0, double.infinity)
-              .toDouble()
-        : (currentWeightKg - targetWeightKg).abs();
-    final isIndonesian = Localizations.localeOf(context).languageCode == 'id';
-    final targetStatusLabel = hasReachedTarget
-        ? (isIndonesian ? 'Target tercapai' : 'Target reached')
-        : isIndonesian
-        ? '${remainingToTargetKg.toStringAsFixed(1)} kg lagi'
-        : '${remainingToTargetKg.toStringAsFixed(1)} kg to go';
+    final bool hasWeightData = hasTarget && hasCurrent;
+    final bool hasReachedTarget = hasWeightData
+        ? (isGainGoal
+              ? current >= target
+              : isLossGoal
+              ? current <= target
+              : (current - target).abs() <= 0.5)
+        : false;
+    final double remainingToTargetKg = hasWeightData
+        ? (isGainGoal
+              ? (target - current).clamp(0.0, double.infinity).toDouble()
+              : isLossGoal
+              ? (current - target).clamp(0.0, double.infinity).toDouble()
+              : (current - target).abs())
+        : 0.0;
+    final bool isIndonesian =
+        Localizations.localeOf(context).languageCode == 'id';
+    final String targetStatusLabel = hasWeightData
+        ? (hasReachedTarget
+              ? (isIndonesian ? 'Target tercapai' : 'Target reached')
+              : isIndonesian
+              ? '${remainingToTargetKg.toStringAsFixed(1)} kg lagi'
+              : '${remainingToTargetKg.toStringAsFixed(1)} kg to go')
+        : !hasCurrent
+        ? (isIndonesian ? 'Belum ada berat tercatat' : 'No weight logged yet')
+        : (isIndonesian ? 'Belum ada target berat' : 'No weight target yet');
 
     return GestureDetector(
       onTap: onTap,
@@ -200,7 +212,9 @@ class GoalProgressCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${targetWeightKg.toStringAsFixed(1)} kg',
+                              hasTarget
+                                  ? '${targetWeightKg!.toStringAsFixed(1)} kg'
+                                  : '--',
                               style: AppTypography.titleLarge.copyWith(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 18,
@@ -227,7 +241,9 @@ class GoalProgressCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${currentWeightKg.toStringAsFixed(1)} kg',
+                              hasCurrent
+                                  ? '${currentWeightKg!.toStringAsFixed(1)} kg'
+                                  : '--',
                               style: AppTypography.titleLarge.copyWith(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 18,

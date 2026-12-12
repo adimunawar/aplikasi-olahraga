@@ -17,8 +17,8 @@ class WeightProgressCard extends StatelessWidget {
 
   const WeightProgressCard({
     super.key,
-    this.currentWeight = 58.0,
-    this.weightChange = -1.0,
+    this.currentWeight = 0,
+    this.weightChange = 0,
     this.startLabel,
     this.endLabel,
     this.onTap,
