@@ -413,7 +413,13 @@ class ProfileController extends StateNotifier<ProfileState> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('pref_language', language);
       await prefs.setString('pref_theme', theme);
-      await onThemeChanged?.call(theme);
+      // Sinkronisasi ke themeModeProvider tidak boleh menggagalkan update
+      // settings: pilihan tema sudah tersimpan di pref_theme.
+      try {
+        await onThemeChanged?.call(theme);
+      } catch (e) {
+        debugPrint('[ProfileController] Gagal sinkron tema: $e');
+      }
       await prefs.setBool('pref_haptic_feedback', hapticFeedback);
       await prefs.setBool('pref_sound_effects', soundEffects);
       await prefs.setBool('pref_data_sync', dataSync);

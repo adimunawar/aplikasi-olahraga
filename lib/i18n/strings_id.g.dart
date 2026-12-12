@@ -1092,6 +1092,8 @@ class Translations$onboarding$creating$id {
     'Memilih latihan terbaik',
     'Menyusun rencana mingguan kamu',
   ];
+  late final Translations$onboarding$creating$errors$id errors =
+      Translations$onboarding$creating$errors$id.internal(_root);
 }
 
 // Path: onboarding.ready
@@ -2270,6 +2272,27 @@ class Translations$onboarding$limitations$options$5$id with LimitationOption {
   String get label => 'Lainnya';
 }
 
+// Path: onboarding.creating.errors
+class Translations$onboarding$creating$errors$id {
+  Translations$onboarding$creating$errors$id.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// id: 'Katalog latihan kosong, jadi program belum bisa dibuat. Cek koneksi atau sumber katalog, lalu coba lagi.'
+  String get catalogEmpty =>
+      'Katalog latihan kosong, jadi program belum bisa dibuat. Cek koneksi atau sumber katalog, lalu coba lagi.';
+
+  /// id: 'Latihan "$id" tidak ada di katalog, jadi program ini tidak bisa dibuat. Sinkronkan katalog, lalu coba lagi.'
+  String missingExercise({required Object id}) =>
+      'Latihan "${id}" tidak ada di katalog, jadi program ini tidak bisa dibuat. Sinkronkan katalog, lalu coba lagi.';
+
+  /// id: 'Terjadi kesalahan saat menyusun program. Coba lagi; kalau masih gagal, kirim detail ini ke tim: $detail'
+  String generationFailed({required Object detail}) =>
+      'Terjadi kesalahan saat menyusun program. Coba lagi; kalau masih gagal, kirim detail ini ke tim: ${detail}';
+}
+
 // Path: onboarding.ready.program
 class Translations$onboarding$ready$program$id {
   Translations$onboarding$ready$program$id.internal(this._root);
@@ -2869,6 +2892,13 @@ extension on Translations {
       'onboarding.creating.steps.1' => 'Menghitung volume latihan',
       'onboarding.creating.steps.2' => 'Memilih latihan terbaik',
       'onboarding.creating.steps.3' => 'Menyusun rencana mingguan kamu',
+      'onboarding.creating.errors.catalogEmpty' => 'Katalog latihan kosong, jadi program belum bisa dibuat. Cek koneksi atau sumber katalog, lalu coba lagi.',
+      'onboarding.creating.errors.missingExercise' => ({
+        required Object id,
+      }) => 'Latihan "${id}" tidak ada di katalog, jadi program ini tidak bisa dibuat. Sinkronkan katalog, lalu coba lagi.',
+      'onboarding.creating.errors.generationFailed' => ({
+        required Object detail,
+      }) => 'Terjadi kesalahan saat menyusun program. Coba lagi; kalau masih gagal, kirim detail ini ke tim: ${detail}',
       'onboarding.ready.title' => 'Program kamu siap! 🎉',
       'onboarding.ready.subtitle' =>
         'Program personal berdasarkan\ntujuan, profil, dan preferensi kamu.',

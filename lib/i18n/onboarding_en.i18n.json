@@ -126,7 +126,12 @@
       "Calculating training volume",
       "Selecting the best exercises",
       "Building your weekly plan"
-    ]
+    ],
+    "errors": {
+      "catalogEmpty": "The exercise catalog came back empty, so no plan can be built yet. Check the connection or the catalog source, then try again.",
+      "missingExercise": "The exercise \"$id\" is missing from the exercise catalog, so this plan cannot be built. Sync the catalog, then try again.",
+      "generationFailed": "Something went wrong while building the plan. Try again; if it keeps failing, send this detail to the team: $detail"
+    }
   },
   "ready": {
     "title": "Your plan is ready! 🎉",
