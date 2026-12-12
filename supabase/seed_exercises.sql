@@ -1,4 +1,4 @@
-﻿-- ==============================================================================
+-- ==============================================================================
 -- Seed: 17 standard exercise catalog records maintained as SQL seed data
 -- Database: Supabase (PostgreSQL)
 -- ==============================================================================
@@ -479,3 +479,86 @@ INSERT INTO public.exercises (
     end_pose_asset = EXCLUDED.end_pose_asset,
     animation_asset = EXCLUDED.animation_asset;
 
+INSERT INTO public.exercises (
+    id, name_id, name_en, category, stage, difficulty, tracking_type,
+    primary_muscles, stabilizer_muscles, steps_id, steps_en,
+    common_mistakes_id, common_mistakes_en, breathing_tips_id, breathing_tips_en,
+    start_pose_asset, end_pose_asset, animation_asset, is_custom
+) VALUES (
+    'doorframe_row', 'Doorframe Row', 'Doorframe Row', 'pull', 'main', 'beginner', 'reps',
+    '[{"id":"Punggung","en":"Back"}]'::jsonb, '[{"id":"Bisep","en":"Biceps"}]'::jsonb, '["Pegang kusen pintu dengan kedua tangan.","Tarik badan ke arah kusen tanpa mengayun.","Turunkan kembali perlahan."]'::jsonb, '["Grip the doorframe with both hands.","Pull your body toward the frame without swinging.","Lower back down slowly."]'::jsonb,
+    '["Menggunakan momentum kaki."]'::jsonb, '["Using leg momentum."]'::jsonb, 'Buang napas saat menarik.', 'Exhale as you pull.',
+    'doorframe_row_start', 'doorframe_row_end', 'doorframe_row', FALSE
+) ON CONFLICT (id) DO UPDATE SET
+    name_id = EXCLUDED.name_id,
+    name_en = EXCLUDED.name_en,
+    category = EXCLUDED.category,
+    difficulty = EXCLUDED.difficulty,
+    tracking_type = EXCLUDED.tracking_type,
+    primary_muscles = EXCLUDED.primary_muscles,
+    stabilizer_muscles = EXCLUDED.stabilizer_muscles,
+    steps_id = EXCLUDED.steps_id,
+    steps_en = EXCLUDED.steps_en,
+    common_mistakes_id = EXCLUDED.common_mistakes_id,
+    common_mistakes_en = EXCLUDED.common_mistakes_en,
+    breathing_tips_id = EXCLUDED.breathing_tips_id,
+    breathing_tips_en = EXCLUDED.breathing_tips_en,
+    start_pose_asset = EXCLUDED.start_pose_asset,
+    end_pose_asset = EXCLUDED.end_pose_asset,
+    animation_asset = EXCLUDED.animation_asset;
+
+INSERT INTO public.exercises (
+    id, name_id, name_en, category, stage, difficulty, tracking_type,
+    primary_muscles, stabilizer_muscles, steps_id, steps_en,
+    common_mistakes_id, common_mistakes_en, breathing_tips_id, breathing_tips_en,
+    start_pose_asset, end_pose_asset, animation_asset, is_custom
+) VALUES (
+    'wall_push_up', 'Wall Push Up', 'Wall Push Up', 'push', 'main', 'beginner', 'reps',
+    '[{"id":"Dada","en":"Chest"}]'::jsonb, '[{"id":"Trisep","en":"Triceps"},{"id":"Bahu Depan","en":"Front Delts"}]'::jsonb, '["Berdiri menghadap dinding, letakkan telapak tangan sejajar dada.","Tekuk siku untuk dekatkan badan ke dinding.","Dorong kembali hingga lengan lurus."]'::jsonb, '["Stand facing a wall with palms at chest height.","Bend the elbows to bring the body toward the wall.","Push back until the arms are straight."]'::jsonb,
+    '["Pinggul turun saat mendorong."]'::jsonb, '["Letting the hips sag while pressing."]'::jsonb, 'Tarik napas saat turun, buang saat mendorong.', 'Inhale on the way down, exhale as you push.',
+    'wall_push_up_start', 'wall_push_up_end', 'wall_push_up', FALSE
+) ON CONFLICT (id) DO UPDATE SET
+    name_id = EXCLUDED.name_id,
+    name_en = EXCLUDED.name_en,
+    category = EXCLUDED.category,
+    difficulty = EXCLUDED.difficulty,
+    tracking_type = EXCLUDED.tracking_type,
+    primary_muscles = EXCLUDED.primary_muscles,
+    stabilizer_muscles = EXCLUDED.stabilizer_muscles,
+    steps_id = EXCLUDED.steps_id,
+    steps_en = EXCLUDED.steps_en,
+    common_mistakes_id = EXCLUDED.common_mistakes_id,
+    common_mistakes_en = EXCLUDED.common_mistakes_en,
+    breathing_tips_id = EXCLUDED.breathing_tips_id,
+    breathing_tips_en = EXCLUDED.breathing_tips_en,
+    start_pose_asset = EXCLUDED.start_pose_asset,
+    end_pose_asset = EXCLUDED.end_pose_asset,
+    animation_asset = EXCLUDED.animation_asset;
+
+INSERT INTO public.exercises (
+    id, name_id, name_en, category, stage, difficulty, tracking_type,
+    primary_muscles, stabilizer_muscles, steps_id, steps_en,
+    common_mistakes_id, common_mistakes_en, breathing_tips_id, breathing_tips_en,
+    start_pose_asset, end_pose_asset, animation_asset, is_custom
+) VALUES (
+    'archer_push_up', 'Archer Push Up', 'Archer Push Up', 'push', 'main', 'advanced', 'reps',
+    '[{"id":"Dada","en":"Chest"}]'::jsonb, '[{"id":"Trisep","en":"Triceps"},{"id":"Core","en":"Core"}]'::jsonb, '["Buka tangan lebih lebar dari bahu.","Tekuk satu siku hingga badan turun ke sisi itu.","Dorong kembali, lalu ulangi ke sisi lain."]'::jsonb, '["Set your hands wider than shoulder width.","Bend one elbow and lower toward that side.","Push back up, then alternate sides."]'::jsonb,
+    '["Pinggul berputar berlebihan."]'::jsonb, '["Excessive hip rotation."]'::jsonb, 'Tarik napas saat turun, buang saat mendorong.', 'Inhale on the way down, exhale as you push.',
+    'archer_push_up_start', 'archer_push_up_end', 'archer_push_up', FALSE
+) ON CONFLICT (id) DO UPDATE SET
+    name_id = EXCLUDED.name_id,
+    name_en = EXCLUDED.name_en,
+    category = EXCLUDED.category,
+    difficulty = EXCLUDED.difficulty,
+    tracking_type = EXCLUDED.tracking_type,
+    primary_muscles = EXCLUDED.primary_muscles,
+    stabilizer_muscles = EXCLUDED.stabilizer_muscles,
+    steps_id = EXCLUDED.steps_id,
+    steps_en = EXCLUDED.steps_en,
+    common_mistakes_id = EXCLUDED.common_mistakes_id,
+    common_mistakes_en = EXCLUDED.common_mistakes_en,
+    breathing_tips_id = EXCLUDED.breathing_tips_id,
+    breathing_tips_en = EXCLUDED.breathing_tips_en,
+    start_pose_asset = EXCLUDED.start_pose_asset,
+    end_pose_asset = EXCLUDED.end_pose_asset,
+    animation_asset = EXCLUDED.animation_asset;
