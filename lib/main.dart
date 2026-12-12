@@ -25,7 +25,7 @@ void main() async {
   final prefs = await SharedPreferences.getInstance();
   final initialLocale = loadStoredLocale(prefs);
   await applyInitialLocale(initialLocale);
-  final initialThemeMode = loadStoredThemeMode(prefs) ?? ThemeMode.light;
+  final initialThemeMode = loadStoredThemeMode(prefs) ?? kDefaultThemeMode;
 
   runApp(
     TranslationProvider(

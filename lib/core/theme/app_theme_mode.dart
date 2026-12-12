@@ -10,6 +10,13 @@ const kThemeModeLabelLight = 'Light';
 const kThemeModeLabelDark = 'Dark';
 const kThemeModeLabelSystem = 'System Default';
 
+/// Tema default saat pengguna belum pernah memilih tema.
+///
+/// Satu-satunya sumber default: dipakai oleh [ThemeModeController.build],
+/// `main.dart`, dan juga cocok dengan default `ProfileState.theme`
+/// ("Light"), supaya startup dan halaman Profile tidak berbeda.
+const ThemeMode kDefaultThemeMode = ThemeMode.light;
+
 /// Tema aktif aplikasi.
 ///
 /// Semua perubahan tema harus lewat provider ini agar pilihan pengguna
@@ -25,14 +32,18 @@ class ThemeModeController extends Notifier<ThemeMode> {
   final ThemeMode? initial;
 
   @override
-  ThemeMode build() => initial ?? ThemeMode.system;
+  ThemeMode build() => initial ?? kDefaultThemeMode;
 
   /// Ganti tema aplikasi lalu simpan pilihannya.
+  ///
+  /// Simpan ke SharedPreferences lebih dulu, baru ubah [state]. Bila
+  /// penyimpanan gagal, state tidak berubah sehingga UI tidak menampilkan
+  /// tema yang tidak akan bertahan setelah restart (tidak ada split state).
   Future<void> setThemeMode(ThemeMode mode) async {
-    state = mode;
-
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(kThemeModePrefsKey, themeModeLabel(mode));
+
+    state = mode;
   }
 
   /// Ganti tema dari label yang dipakai pengaturan profil
