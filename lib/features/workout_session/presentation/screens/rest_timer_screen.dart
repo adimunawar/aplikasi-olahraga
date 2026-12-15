@@ -118,6 +118,7 @@ class RestTimerScreen extends StatelessWidget {
                           formattedTime: _formatTime(remainingSeconds),
                           isPaused: isPaused,
                           restLabel: t.workoutSession.restTitle,
+                          pausedLabel: t.workoutSession.restPaused,
                         ),
                         const Spacer(),
                         // Controls + tips + skip
@@ -151,6 +152,7 @@ class _RestTimerRing extends StatelessWidget {
   final String formattedTime;
   final bool isPaused;
   final String restLabel;
+  final String pausedLabel;
 
   const _RestTimerRing({
     required this.ringSize,
@@ -158,6 +160,7 @@ class _RestTimerRing extends StatelessWidget {
     required this.formattedTime,
     required this.isPaused,
     required this.restLabel,
+    required this.pausedLabel,
   });
 
   @override
@@ -198,7 +201,7 @@ class _RestTimerRing extends StatelessWidget {
                 ),
                 if (isPaused) ...[
                   const SizedBox(height: 5),
-                  _RestPausedLabel(),
+                  _RestPausedLabel(label: pausedLabel),
                 ],
               ],
             ),
@@ -245,13 +248,17 @@ class _RestProgressPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RestProgressPainter oldDelegate) {
-    return oldDelegate.progress != progress;
+    return oldDelegate.progress != progress ||
+        oldDelegate.theme.brightness != theme.brightness ||
+        oldDelegate.theme.colorScheme.primary != theme.colorScheme.primary;
   }
 }
 
 /// Label "DIJEDA" yang muncul saat timer istirahat dijeda.
 class _RestPausedLabel extends StatelessWidget {
-  const _RestPausedLabel();
+  final String label;
+
+  const _RestPausedLabel({required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -259,7 +266,7 @@ class _RestPausedLabel extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return Text(
-      'DIJEDA',
+      label,
       style: AppTypography.labelSmall.copyWith(
         color: isDark ? Colors.greenAccent : const Color(0xFF6AA01E),
         fontWeight: FontWeight.w800,

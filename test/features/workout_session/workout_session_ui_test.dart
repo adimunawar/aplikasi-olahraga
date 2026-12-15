@@ -144,6 +144,35 @@ void main() {
   });
 
   group('RestTimerScreen', () {
+    testWidgets('renders paused label using the selected locale', (
+      tester,
+    ) async {
+      LocaleSettings.setLocaleSync(AppLocale.en);
+
+      await tester.pumpWidget(
+        _localizedApp(
+          SizedBox(
+            width: 430,
+            height: 800,
+            child: RestTimerScreen(
+              nextExerciseName: 'Push Up',
+              nextSet: 2,
+              totalSets: 3,
+              remainingSeconds: 30,
+              totalSeconds: 30,
+              isPaused: true,
+              onExitSession: () {},
+              onAdjustTime: (_) {},
+              onPauseToggle: () {},
+              onSkipRest: () {},
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('PAUSED'), findsOneWidget);
+    });
+
     testWidgets('renders English labels and wires all rest controls', (
       tester,
     ) async {
